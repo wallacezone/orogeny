@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orogeny</title>
+<meta name="description" content="Stir the water, let sediment settle and bury each layer: a small idle game about geology. / Smuovi l’acqua, fai depositare il sedimento e seppellisci ogni strato: un piccolo gioco sulla geologia.">
+<meta property="og:title" content="Orogeny">
+<meta property="og:description" content="Stir the water, let sediment settle and bury each layer: a small idle game about geology. / Smuovi l’acqua, fai depositare il sedimento e seppellisci ogni strato: un piccolo gioco sulla geologia.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1c1e);--ink:light-dark(#0e2125,#e8f1ef);--soft:light-dark(#4b6064,#a3b8b8);--line:light-dark(#cfdadb,#2b4145);--fill:light-dark(#eaf1f1,#1a2c2f);
+--sky:light-dark(#d3e8ea,#1b3036);--sea:#0c6470;--sea-deep:#0a4a54;--on-sea:#f3fbfa;--sea-soft:#bfe0df;--go:light-dark(#0c6470,#2b97a3);--on-go:light-dark(#ffffff,#04191c);--fault:light-dark(#cf2f45,#ff7082);--on-fault:light-dark(#ffffff,#2b0308)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+::selection{background:#f2c14b;color:#0e2125}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:6px;background:var(--fill);padding:8px 14px;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #f2c14b;outline-offset:2px}
+h2{font-size:19px;font-weight:700;line-height:1.2;margin:0 0 10px;text-wrap:balance}
+p{margin:0}
+.soft{color:var(--soft);font-size:14px}
+header{position:sticky;top:0;z-index:5;background:var(--sea);color:var(--on-sea);display:flex;align-items:baseline;gap:6px 22px;padding:10px 20px}
+.count{font-size:34px;font-weight:700;font-stretch:88%;line-height:1.1}
+.count span{font-size:16px;font-weight:500;color:var(--sea-soft)}
+.rate{font-size:17px;color:var(--sea-soft);flex:1}
+.rate strong{color:var(--on-sea);font-size:22px;font-weight:700;margin-inline-end:8px}
+header button{background:var(--sea-deep);align-self:center}
+header button:hover{background:#083e47}
+#goal{background:var(--sea-deep);color:var(--on-sea);padding:9px 20px;font-size:16px;min-height:42px}
+#tabs{display:none}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(340px,1.15fr) minmax(280px,.85fr);height:calc(100dvh - 106px)}
+section{overflow-y:auto;scrollbar-color:var(--line) transparent;scrollbar-width:thin}
+#buy,#column{padding:18px 20px 32px}
+#layer{border-inline:1px solid var(--line)}
+.pad{padding:18px 20px 32px;display:grid;gap:22px}
+.pad h2{margin-bottom:-12px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.line h2{margin:0}
+.seg{display:flex;border-radius:6px;background:var(--fill);overflow:hidden}
+.seg button{background:none;border-radius:0;padding:6px 11px;min-width:44px;font-weight:600}
+.seg button:hover{background:var(--line)}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gen,.up{display:grid;width:100%;text-align:start;gap:0 12px;align-items:center;background:none;border-radius:0;border-top:1px solid var(--line);padding:10px 0;line-height:1.3}
+.gen{grid-template-columns:36px minmax(0,1fr) auto}
+.up{grid-template-columns:minmax(0,1fr) auto}
+.gen b,.up b{font-weight:700}
+.gen .own{font-weight:700;font-size:20px;font-stretch:88%}
+.swatch{width:36px;height:36px;border-radius:4px;background-size:32px;border:1px solid #0e212533}
+.price{border-radius:6px;padding:9px 12px;font-weight:700;background:var(--fill);color:var(--soft);text-align:center;min-width:96px;transition:background .15s}
+.price small{display:block;font-weight:500;font-size:13px}
+.can .price{background:var(--go);color:var(--on-go)}
+.can:hover .price{filter:brightness(1.12)}
+.can:active .price{transform:translateY(1px)}
+.info{display:block;color:var(--soft);font-size:14px}
+.locked{border-top:1px solid var(--line);padding:12px 0;color:var(--soft);font-size:15px}
+.ups{margin-top:28px;min-height:44px}#up-all{min-height:44px}
+#water{position:relative;height:min(31vh,300px);background:var(--sky)}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+#stir{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;color:var(--on-sea);display:grid;align-content:start;justify-items:center;padding-top:28px;user-select:none;-webkit-user-select:none;touch-action:none}
+#stir:focus-visible{outline-offset:-6px}
+#stir b{font-size:22px;font-weight:700}
+#stir .value{font-size:18px;font-weight:700;color:#ffd978}
+#stir .hint{font-size:14px;color:#dff1f0;padding-inline:16px;text-wrap:balance}
+.float{position:fixed;z-index:7;pointer-events:none;font-weight:700;font-size:16px;color:#ffd978;background:#0a2b30;border-radius:6px;padding:1px 7px;transform:translate(-50%,0);animation:rise .8s ease-out forwards}
+@keyframes rise{to{transform:translate(-50%,-52px);opacity:0}}
+#preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px 20px;align-items:center}
+#preview>p:only-child{grid-column:1/-1}
+.shares{display:grid;gap:7px}
+.share{display:grid;grid-template-columns:62px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px}
+.share span:last-child{text-align:end;font-weight:600}
+.bar{position:relative;height:18px;background:var(--fill);border-radius:3px}
+.bar i{display:block;height:100%;border-radius:3px;background-size:32px}
+.bar::after{content:"";position:absolute;left:var(--dom,45%);top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.result{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
+.result .swatch{width:52px;height:52px}
+.result b{font-size:20px;display:block;line-height:1.2}
+.share.on .bar{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--go)}.share.on>span{color:var(--go)}
+#preview>button{justify-self:end;font-weight:600}
+.gauge{height:10px;background:var(--fill);border-radius:5px;overflow:hidden;margin:8px 0 10px}
+.gauge i{display:block;height:100%;background:var(--go)}
+.fams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fams button{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;padding:8px 6px}
+.fams .swatch{width:20px;height:20px;border-radius:3px;background-size:20px;flex:none}
+.fams button:not(:disabled):hover{background:var(--line)}
+.fams button:disabled{color:var(--soft);opacity:.65}
+.fams.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fams [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.main{width:100%;font-weight:700;font-size:18px;padding:13px;background:var(--fill);color:var(--soft)}
+.main:not(.ready):hover{background:var(--line)}
+.main.ready{background:var(--fault);color:var(--on-fault)}
+.main.ready:hover{filter:brightness(1.08)}
+#burial .soft{margin-top:8px}
+.rocks{display:grid;margin-bottom:14px}
+.rocks>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.rocks .swatch{width:44px;height:44px}
+.rocks>div>div>span:not(.now){display:block;font-size:15px}
+.now{background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 7px;font-size:13px;font-weight:600;margin-inline-start:4px}
+#weather{display:grid;gap:20px;margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+#weather:empty{display:none}
+#weather h3{font-size:16px;margin:0 0 6px}
+#weather select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:6px 10px}
+.cast{list-style:none;margin:0;padding:0;font-size:15px}
+.cast li{display:grid;grid-template-columns:18px minmax(0,1fr) minmax(0,1.1fr);gap:8px;align-items:center;min-height:34px;border-top:1px solid var(--line)}
+.cast li>span:first-child{color:var(--soft)}.cast .here{font-weight:700}.cast li:has(select){padding:4px 0}
+#buy>.line:first-child{flex-wrap:wrap}#sizes{flex:none}
+#auto:not(:empty){border-top:1px solid var(--line);padding:10px 0 12px}#auto .line{margin-bottom:6px}
+#veins:not(:empty){margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+.up.own .price{background:none}
+.rock.band .body{min-height:84px}
+#layers .acts{display:flex;flex-wrap:wrap;gap:8px}
+#tabs .new::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--fault);margin-inline-start:6px;vertical-align:middle}
+.rock{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:stretch}
+.rock>div:last-child{padding:7px 0 9px;font-size:15px;line-height:1.3}
+.rock .body{min-height:70px;background-size:32px;border:1px solid #0a2b30;border-bottom-width:0}
+.rock.seam .body{border-bottom:6px solid var(--fault)}
+.rock:last-of-type .body{border-bottom-width:1px}
+.rock b,.rock .soft,.contact{display:block}
+.contact{font-weight:600;font-size:14px;margin-top:3px}
+.forming{align-items:center}.forming .body{min-height:44px;border-style:dashed;background-color:var(--fill)}
+.cycle{margin:8px 0 0;padding-inline-start:24px;display:grid;gap:4px}
+#weather .acts button,#layers .acts button{font-weight:600}
+.pair{display:grid;gap:0}p+.rocks{margin-top:14px}.pair>*{border-radius:0}
+.total{margin-top:16px;font-weight:600}
+#dock{display:none}
+#toast{position:fixed;left:50%;top:calc(50px + min(31vh,300px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:6px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px);z-index:8}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 40px);padding:24px;overflow-y:auto}
+dialog:focus{outline:none}
+dialog::backdrop{background:#04181ccc}
+dialog h2{font-size:24px;margin-bottom:12px}
+dialog h3{font-size:17px;margin:22px 0 6px}
+dialog .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+dialog .body{height:88px;background-size:32px;border-radius:4px;margin-bottom:16px}
+dialog dl{display:grid;grid-template-columns:auto auto;gap:6px 16px;margin:14px 0}
+dialog dd{margin:0;text-align:end;font-weight:700}
+dialog dl .sum{border-top:1px solid var(--line);padding-top:6px;margin-inline-end:-16px;padding-inline-end:16px;font-weight:700}dialog dl dd.sum{margin-inline-end:0;padding-inline-end:0}
+.go{background:var(--go);color:var(--on-go);font-weight:700}
+.danger{background:var(--fault);color:var(--on-fault);font-weight:700}
+textarea{width:100%;height:92px;border:1px solid var(--line);border-radius:6px;background:var(--fill);padding:10px;font-size:16px;margin-top:8px;resize:vertical}
+#speed{position:fixed;right:10px;bottom:10px;background:#f2c14b;color:#0e2125;border-radius:6px;padding:6px 10px;z-index:9;display:flex;align-items:center;gap:6px;font-size:14px}
+main:has(~#speed) #column{padding-bottom:80px}
+#speed button{background:#0e212522;padding:4px 10px}
+#speed [aria-pressed=true]{background:#0e2125;color:#fff}
+@media(max-width:1020px) and (min-width:720px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:auto}section{overflow:visible}#layer{border-inline-end:0}#column{grid-column:1/-1;border-top:1px solid var(--line)}}
+@media(max-width:719px){
+header{padding:8px 16px;flex-wrap:wrap;gap:0 12px}.count{font-size:28px;flex:1 0 55%}.rate{order:3;flex:1 0 100%;font-size:14px;min-height:28px}.rate strong{font-size:19px}
+#goal{padding:8px 16px;font-size:15px}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);position:sticky;top:var(--head,87px);background:var(--bg);z-index:4}
+#tabs button{background:none;border-radius:0;font-weight:600;color:var(--soft);padding:8px 4px}
+#tabs [aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+main{display:block;height:auto;padding-bottom:96px}
+section{display:none;overflow:visible}section.on{display:block}
+#buy,#column{padding:16px}.pad{padding:16px}#sizes button{padding-inline:10px}
+#layer{border:0}#water{height:240px}
+#dock{display:flex;gap:8px;position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+#dock button{flex:1;min-height:54px;font-weight:700;padding:6px;font-size:15px;line-height:1.15}
+#dock small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
+#dock button:disabled{color:var(--soft);opacity:.7}
+#dock #dock-stir{flex:1.25}
+#dock-stir{background:var(--sea);color:var(--on-sea);touch-action:none;user-select:none;-webkit-user-select:none}
+#dock-flood.ready{background:#f2c14b;color:#0e2125}#dock-bury.ready{background:var(--fault);color:var(--on-fault)}
+#toast{top:auto;bottom:150px;width:max-content}
+#preview{grid-template-columns:minmax(0,1fr)}#preview>button{justify-self:start}#speed{bottom:86px}main:has(~#speed){padding-bottom:160px}
+.fams:not(.four) button{flex-direction:column;gap:4px;line-height:1.2}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.float{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="count"><output id="sediment">0</output> <span id="unit"></span></div>
+  <div class="rate" id="rate"></div>
+  <button id="menu" type="button"></button>
+</header>
+<p id="goal" aria-live="polite"></p>
+<nav id="tabs" role="tablist"></nav>
+<main>
+  <section id="buy" aria-labelledby="h-buy"><div class="line"><h2 id="h-buy"></h2><div id="sizes" class="seg" role="group"></div></div><div id="auto"></div><div id="gens"></div><div class="line ups"><h2 id="h-ups"></h2><button id="up-all" type="button" class="price" data-act="up-all" hidden></button></div><div id="ups"></div></section>
+  <section id="layer" aria-labelledby="h-layer">
+    <div id="water"><canvas id="scene" aria-hidden="true"></canvas><button id="stir" type="button"><b></b><span class="value"></span><span class="hint"></span></button></div>
+    <div class="pad">
+      <div id="burial"></div>
+      <h2 id="h-layer"></h2>
+      <div id="preview"></div>
+      <div id="flood"></div>
+    </div>
+  </section>
+  <section id="column" aria-labelledby="h-column"><h2 id="h-column"></h2><div id="layers"></div><div id="veins"></div><div id="weather"></div></section>
+</main>
+<div id="dock"><button id="dock-stir" type="button"></button><button id="dock-flood" type="button"></button><button id="dock-bury" type="button"></button></div>
+<div id="toast" role="status"></div>
+<dialog id="dialog"></dialog>
+<script type="module">
+// ---------- config.js ----------
+const $config = (() => {
+// Single source of truth for every economy constant. The GDD tables are generated from this file.
+const FAMILIES = ['sand', 'clay', 'lime'];
+
+const R = 1.2; // same growth for every generator
+
+const CONFIG = {
+  tick: 0.1, // seconds per fixed step
+
+  generators: [
+    // baseCost, growth r, base production per unit per second, layer weight per unit
+    { id: 'rivulet', name: 'Rivulet', family: 'sand', baseCost: 30, r: R, prod: 0.5, weight: 6, phase: 'run1' },
+    { id: 'mudflat', name: 'Mudflat', family: 'clay', baseCost: 150, r: R, prod: 1, weight: 11, phase: 'run1' },
+    { id: 'shellBed', name: 'Shell Bed', family: 'lime', baseCost: 550, r: R, prod: 2, weight: 21, phase: 'run1' },
+    { id: 'riverDelta', name: 'River Delta', family: 'sand', baseCost: 2500, r: R, prod: 5, weight: 20, phase: 'run1' },
+    { id: 'siltPlain', name: 'Silt Plain', family: 'clay', baseCost: 20000, r: R, prod: 50, weight: 26, phase: 'run1' },
+    { id: 'coralReef', name: 'Coral Reef', family: 'lime', baseCost: 350000, r: R, prod: 1200, weight: 34, phase: 'run1' },
+    { id: 'glacier', name: 'Glacier', family: 'sand', baseCost: 6e6, r: R, prod: 12000, weight: 40, phase: 'burial' },
+    { id: 'abyssalFan', name: 'Abyssal Fan', family: 'clay', baseCost: 1e8, r: R, prod: 170000, weight: 46, phase: 'metamorphosis' },
+    { id: 'carbonatePlatform', name: 'Carbonate Platform', family: 'lime', baseCost: 1.8e9, r: R, prod: 2.6e6, weight: 54, phase: 'orogeny' },
+  ],
+
+  milestones: { at: [10, 25, ...Array.from({ length: 40 }, (_, i) => 50 * (i + 1))], mult: 2 },
+
+  // Generator upgrades: one set per generator. cost = baseCost * costMult
+  generatorUpgrades: [
+    { owned: 10, costMult: 40, mult: 2 },
+    { owned: 25, costMult: 550, mult: 2 },
+    { owned: 50, costMult: 12000, mult: 2 },
+  ],
+  // Deep upgrades: one more per generator every 25 units, raising all generators. The first four are stronger.
+  // cost = price * the cost of that unit without discounts
+  deepUpgrades: { at: Array.from({ length: 78 }, (_, i) => 25 * (i + 3)), price: 100, mult: 1.4, strongUntil: 150, lateMult: 1.18 },
+  // Family upgrades: need `owned` units of each generator listed (indexes into generators)
+  familyUpgrades: [
+    { id: 'sandFamily', name: 'Braided Channels', family: 'sand', needs: [0, 3], owned: 10, cost: 1e5, mult: 1.5 },
+    { id: 'clayFamily', name: 'Slow Water', family: 'clay', needs: [1, 4], owned: 10, cost: 8e5, mult: 1.5 },
+    { id: 'limeFamily', name: 'Warm Shallows', family: 'lime', needs: [2, 5], owned: 10, cost: 1.4e7, mult: 1.5 },
+  ],
+  currentUpgrades: [
+    { id: 'stir1', name: 'Wider Paddle', kind: 'stir', cost: 55, mult: 3, needsGen: 0, owned: 5 },
+    { id: 'stir2', name: 'Undertow', kind: 'stir', cost: 450, mult: 4, needsGen: 1, owned: 5 },
+    { id: 'flood1', name: 'Steeper Bed', kind: 'floodMult', cost: 8000, add: 1, needsGen: 3, owned: 5 },
+    { id: 'flood2', name: 'Longer Rains', kind: 'floodDuration', cost: 150000, add: 5, needsGen: 4, owned: 5 },
+  ],
+
+  stir: { base: 1, prodShare: 0.0075, holdRate: 4, maxRate: 10 },
+  flood: { fill: 60, duration: 20, mult: 4, steer: 0.25, needsGen: 3 },
+  bulk: { totalUnits: 32, size: 10, afterBurial: 25, afterMetamorphosis: 100 }, // Max is always available with x10
+  layer: { dominance: 0.45 },
+  offline: { efficiency: 1, capSeconds: 24 * 3600 },
+
+  // ---------- prestige ----------
+  prestige: {
+    columnSize: 6,
+    bandsPerRange: 3,
+    ranges: 3,
+    // Sediment a run must produce before Burial. The first column has its own list;
+    // later columns use base[column - 2] * layerFactor^(layers already in the column).
+    threshold: {
+      first: [1e7, 1.6e11, 7e13, 5e15, 1.4e18, 3e19],
+      base: [4.5e22, 4.2e28, 8.7e32, 1.9e39, 4.1e45, 2.0e46, 5.1e52, 9.6e58],
+      layerFactor: 16,
+    },
+    compaction: { mult: 4, exponent: 0.14 }, // layer multiplier = mult * (run sediment / threshold)^exponent
+    rocks: { sandstone: { flood: 0.12, global: 0.15 }, shale: { flood: -0.06, global: 0.13 }, limestone: { cost: 0.1, global: 0.12 }, conglomerate: { global: 0.2 } },
+    thickBed: 0.4,
+    contacts: { trap: 0.5, spring: 0.2, cavern: 0.04 },
+    band: {
+      mult: 4000, carry: 0.5, pure: 4,
+      quartzite: { flood: 0.15 }, slate: { flood: -0.1, global: 0.25 }, marble: { cost: 0.2, global: 0.1 }, gneiss: { contacts: 0.25 },
+    },
+    range: {
+      mult: 6e7, carry: 0.5,
+      foldBelt: { columnSize: 5, layer: 1 }, volcanicArc: { flood: 0.3, cost: 0.5 }, shield: { flood: -0.15, global: 1.3 },
+    },
+    floodPower: { min: 0.95, max: 1.7 },
+    crystals: { base: 4, exponent: 0.14 },
+    veins: [
+      { id: 'floodMemory', name: 'Flood Memory', cost: 3, flood: 0.15 },
+      { id: 'wornChannels', name: 'Worn Channels', cost: 4, milestones: 0.95 },
+      { id: 'dowsing', name: 'Dowsing', cost: 3, steer: 0.4, environment: 1 },
+      { id: 'denseGrain', name: 'Dense Grain', cost: 5, exponent: 0.18 },
+      { id: 'deepTime', name: 'Deep Time', cost: 4, upgradeShare: 0.1 },
+      { id: 'hardWater', name: 'Hard Water', cost: 7, costMult: 0.2 },
+      { id: 'groundswell', name: 'Groundswell', cost: 8, global: 1.5 },
+      { id: 'finerSilt', name: 'Finer Silt', cost: 4, dominance: 0.4, rocks: 1.25 },
+    ],
+    environment: { weight: 2, production: 0.9 }, // chosen family's layer weight; all production while set
+    // The first column meets the climates in this order; later columns shuffle them.
+    climate: { cycle: ['rainy', 'still', 'warm', 'stormy', 'calm'], weight: 1.3, stormy: { fill: 1 / 3, duration: 0.5 }, calm: { cost: 0.3, flood: 0.75 }, seed: 1 }, // the simulation uses this seed; every real game draws its own
+    auto: { gens: [0, 6, 8], gensAfterRange: 9, share: 0.1, upgradeShare: 0.03, buryAt: 100 },
+    // Units owned at the start of every run, by total Burials so far (highest row reached applies).
+    headStart: [{ burials: 6, units: [5] }, { burials: 9, units: [10, 10, 10] }, { burials: 15, units: [25, 25, 25, 10] }, { burials: 21, units: [50, 50, 50, 25, 10] }, { burials: 27, units: [75, 75, 75, 50, 25] }, { burials: 33, units: [100, 100, 100, 75, 50, 10] }],
+    elevation: { start: -3800, gain: 1300, exponent: 0.05 },
+  },
+};
+
+return { FAMILIES, CONFIG };
+})();
+
+// ---------- economy.js ----------
+const $economy = (() => {
+// Pure economy module: no DOM, no clock, no randomness. Reusable by the game and by the simulation.
+const { FAMILIES } = $config;
+
+// Modifiers granted by prestige. Neutral in run 1; deriveMods in prestige.js sets them.
+const neutralMods = () => ({
+  global: 1,
+  cost: 1,
+  flood: 1,
+  climate: { sand: 1, clay: 1, lime: 1 },
+  maxGenerator: 6,
+  milestones: 1, // multiplies the units each milestone needs
+  steer: 1,
+  floodFill: 1, // multiplies the time the gauge needs
+  floodTime: 1, // multiplies the duration of a flood
+  bulk: false,
+  bulkSizes: null, // sizes on the buy buttons; null = only cfg.bulk.size
+  dominance: null,
+  environment: false, // unlocked
+  environmentPrice: 1, // production factor while an environment is set
+});
+
+const newRun = (cfg, mods = neutralMods()) => ({
+  sediment: 0,
+  runTotal: 0,
+  owned: cfg.generators.map(() => 0),
+  upgrades: [],
+  gauge: 0, // seconds filled
+  floodLeft: 0, // seconds left
+  floodFamily: 'sand',
+  environment: null, // chosen deposition family
+  deposit: { sand: 0, clay: 0, lime: 0 }, // sediment settled so far, by family; sums to runTotal
+  lastFamily: 'sand',
+  mods,
+});
+
+// ---------- upgrades ----------
+const upgradeCache = new WeakMap();
+function upgradeList(cfg) {
+  if (upgradeCache.has(cfg)) return upgradeCache.get(cfg);
+  const list = [];
+  cfg.generators.forEach((g, i) => cfg.generatorUpgrades.forEach((u, k) => list.push({
+    id: `${g.id}${k + 1}`, type: 'generator', gen: i, mult: u.mult, cost: g.baseCost * u.costMult,
+    needs: [i], owned: u.owned,
+  })));
+  for (const n of cfg.deepUpgrades.at) cfg.generators.forEach((g, i) => list.push({
+    id: `${g.id}_${n}`, type: 'deep', gen: i, mult: n <= cfg.deepUpgrades.strongUntil ? cfg.deepUpgrades.mult : cfg.deepUpgrades.lateMult, cost: g.baseCost * g.r ** n * cfg.deepUpgrades.price,
+    needs: [i], owned: n,
+  }));
+  for (const u of cfg.familyUpgrades) list.push({ ...u, type: 'family' });
+  for (const u of cfg.currentUpgrades) list.push({ ...u, type: 'current', needs: [u.needsGen] });
+  upgradeCache.set(cfg, list);
+  return list;
+}
+const forCache = new WeakMap();
+function upgradesFor(cfg, i) {
+  if (!forCache.has(cfg)) {
+    forCache.set(cfg, cfg.generators.map((g, j) => upgradeList(cfg).filter((u) =>
+      (u.type === 'generator' && u.gen === j) || (u.type === 'family' && u.family === g.family))));
+  }
+  return forCache.get(cfg)[i];
+}
+const upgradeUnlocked = (s, u) => u.needs.every((i) => s.owned[i] >= u.owned) && !s.upgrades.includes(u.id);
+// Unlocked and not yet bought. Units and upgrades only grow inside a run, so their counts tell when to look again.
+const openCache = new WeakMap();
+function openUpgrades(cfg, s) {
+  const units = s.owned.join(); const c = openCache.get(s);
+  if (c && c.cfg === cfg && c.units === units && c.upgrades === s.upgrades && c.n === s.upgrades.length) return c.list;
+  const list = upgradeList(cfg).filter((u) => upgradeUnlocked(s, u));
+  openCache.set(s, { cfg, units, upgrades: s.upgrades, n: s.upgrades.length, list });
+  return list;
+}
+// Deep upgrades owned: each one multiplies every generator.
+const deepCache = new WeakMap();
+function deepMult(cfg, s) {
+  const c = deepCache.get(s.upgrades);
+  if (c && c.cfg === cfg && c.n === s.upgrades.length) return c.m;
+  const d = cfg.deepUpgrades; let strong = 0; let late = 0;
+  for (const id of s.upgrades) { const k = id.indexOf('_'); if (k > 0) { if (+id.slice(k + 1) <= d.strongUntil) strong++; else late++; } } // only their IDs have an underscore
+  const m = d.mult ** strong * d.lateMult ** late;
+  deepCache.set(s.upgrades, { cfg, n: s.upgrades.length, m });
+  return m;
+}
+
+// ---------- costs ----------
+const unitCost = (cfg, s, i, n = s.owned[i]) =>
+  cfg.generators[i].baseCost * s.mods.cost * cfg.generators[i].r ** n;
+
+// Closed form: b r^n (r^k - 1) / (r - 1)
+function bulkCost(cfg, s, i, k) {
+  const { r } = cfg.generators[i];
+  return unitCost(cfg, s, i) * (r ** k - 1) / (r - 1);
+}
+
+// Inverse: floor(log_r(c (r - 1) / (b r^n) + 1)), corrected for floating-point edges
+function maxAffordable(cfg, s, i, money = s.sediment) {
+  const { r } = cfg.generators[i];
+  let k = Math.max(0, Math.floor(Math.log(money * (r - 1) / unitCost(cfg, s, i) + 1) / Math.log(r)));
+  while (k > 0 && bulkCost(cfg, s, i, k) > money) k--;
+  while (bulkCost(cfg, s, i, k + 1) <= money) k++;
+  return k;
+}
+
+// ---------- production ----------
+function milestoneCount(cfg, n, factor = 1) {
+  let c = 0;
+  for (const at of cfg.milestones.at) { if (n < Math.ceil(at * factor - 1e-9)) break; c++; }
+  return c;
+}
+
+function generatorMult(cfg, s, i, n = s.owned[i]) {
+  const g = cfg.generators[i];
+  let m = cfg.milestones.mult ** milestoneCount(cfg, n, s.mods.milestones) * s.mods.global * deepMult(cfg, s);
+  for (const u of upgradesFor(cfg, i)) if (s.upgrades.includes(u.id)) m *= u.mult;
+  return m;
+}
+
+function baseline(cfg, s) {
+  let p = 0;
+  for (let i = 0; i < s.owned.length; i++) {
+    if (s.owned[i]) p += cfg.generators[i].prod * s.owned[i] * generatorMult(cfg, s, i);
+  }
+  return p * envMult(cfg, s);
+}
+// Price of having a deposition environment set.
+const envMult = (cfg, s) => (s.environment ? s.mods.environmentPrice : 1);
+
+function setEnvironment(s, family) {
+  if (!s.mods.environment) return false;
+  s.environment = family;
+  return true;
+}
+
+const sumCurrent = (cfg, s, kind) => cfg.currentUpgrades
+  .filter((u) => u.kind === kind && s.upgrades.includes(u.id));
+
+const clickValue = (cfg, s, base = baseline(cfg, s)) =>
+  cfg.stir.base * s.mods.global * sumCurrent(cfg, s, 'stir').reduce((m, u) => m * u.mult, 1) + cfg.stir.prodShare * base;
+
+const floodMult = (cfg, s) =>
+  1 + (cfg.flood.mult - 1 + sumCurrent(cfg, s, 'floodMult').reduce((a, u) => a + u.add, 0)) * s.mods.flood;
+const floodDuration = (cfg, s) =>
+  (cfg.flood.duration + sumCurrent(cfg, s, 'floodDuration').reduce((a, u) => a + u.add, 0)) * s.mods.floodTime;
+const floodFill = (cfg, s) => cfg.flood.fill * s.mods.floodFill;
+const floodUnlocked = (cfg, s) => s.owned[cfg.flood.needsGen] > 0;
+const bulkUnlocked = (cfg, s) => s.mods.bulk || s.owned.reduce((a, n) => a + n, 0) >= cfg.bulk.totalUnits;
+
+const bulkSizes = (cfg, s) => (bulkUnlocked(cfg, s) ? s.mods.bulkSizes ?? [cfg.bulk.size] : []);
+
+// ---------- actions (mutate the state, return success) ----------
+function buyGenerator(cfg, s, i, k = 1) {
+  const cost = bulkCost(cfg, s, i, k);
+  if (k < 1 || i >= s.mods.maxGenerator || cost > s.sediment) return false;
+  s.sediment -= cost;
+  s.owned[i] += k;
+  s.lastFamily = cfg.generators[i].family;
+  return true;
+}
+
+function buyUpgrade(cfg, s, id) {
+  const u = upgradeList(cfg).find((x) => x.id === id);
+  if (!u || !upgradeUnlocked(s, u) || u.cost > s.sediment) return false;
+  s.sediment -= u.cost;
+  s.upgrades.push(id);
+  return true;
+}
+
+// "Buy all": every upgrade the sediment held can pay for, cheapest first. One press.
+function affordableUpgrades(cfg, s) {
+  let money = s.sediment;
+  return [...openUpgrades(cfg, s)].sort((a, b) => a.cost - b.cost).filter((u) => { if (u.cost > money) return false; money -= u.cost; return true; });
+}
+const buyAllUpgrades = (cfg, s) => affordableUpgrades(cfg, s).filter((u) => buyUpgrade(cfg, s, u.id)).length;
+
+const floodReady = (cfg, s) => floodUnlocked(cfg, s) && s.floodLeft <= 0 && s.gauge >= floodFill(cfg, s) - 1e-9;
+
+function releaseFlood(cfg, s, family) {
+  if (!floodReady(cfg, s)) return false;
+  s.gauge = 0;
+  s.floodLeft = floodDuration(cfg, s);
+  s.floodFamily = family;
+  return true;
+}
+
+// ---------- time ----------
+// Sediment settles in the proportions of the units owned at that moment.
+function settle(s, mix, amount) {
+  s.sediment += amount;
+  s.runTotal += amount;
+  for (const f of FAMILIES) s.deposit[f] += amount * mix[f];
+}
+
+// One fixed step. clicks = clicks per second during the step. `base` and `mix` may be passed in when
+// nothing was bought since they were computed. Returns the sediment gained by source.
+function step(cfg, s, clicks = 0, base = baseline(cfg, s), mix = unitMix(cfg, s)) {
+  const dt = cfg.tick;
+  const flooding = s.floodLeft > 0;
+  const extra = flooding ? base * (floodMult(cfg, s) - 1) * dt : 0;
+  const stir = clicks > 0 ? Math.min(clicks, cfg.stir.maxRate) * dt * clickValue(cfg, s, base) : 0;
+  const steered = extra * Math.min(1, cfg.flood.steer * s.mods.steer);
+  settle(s, mix, base * dt + extra - steered + stir);
+  if (steered > 0) {
+    s.sediment += steered;
+    s.runTotal += steered;
+    s.deposit[s.floodFamily] += steered;
+  }
+  if (flooding) s.floodLeft = Math.max(0, s.floodLeft - dt);
+  else if (floodUnlocked(cfg, s)) s.gauge = Math.min(floodFill(cfg, s), s.gauge + dt);
+  return { gen: base * dt + extra, stir };
+}
+
+// Analytic offline progress. Exact because nothing changes the rate while away in run 1.
+// A flood still running at logout is paused, like the gauge.
+function offline(cfg, s, seconds) {
+  const t = Math.min(Math.max(0, seconds), cfg.offline.capSeconds);
+  const gain = baseline(cfg, s) * cfg.offline.efficiency * t;
+  settle(s, unitMix(cfg, s), gain);
+  return gain;
+}
+
+// ---------- layer ----------
+// Mix of the units owned now: weight * units * climate, by family. All sand before the first purchase.
+function unitMix(cfg, s) {
+  const w = { sand: 0, clay: 0, lime: 0 };
+  cfg.generators.forEach((g, i) => { w[g.family] += g.weight * s.owned[i] * s.mods.climate[g.family]; });
+  if (s.environment) w[s.environment] *= cfg.prestige.environment.weight;
+  const total = w.sand + w.clay + w.lime;
+  if (total === 0) return { sand: 1, clay: 0, lime: 0 };
+  return { sand: w.sand / total, clay: w.clay / total, lime: w.lime / total };
+}
+
+// Shares of the layer: sediment settled by family over the whole run.
+function shares(cfg, s) {
+  const total = s.deposit.sand + s.deposit.clay + s.deposit.lime;
+  if (total === 0) return { sand: 0, clay: 0, lime: 0 };
+  return { sand: s.deposit.sand / total, clay: s.deposit.clay / total, lime: s.deposit.lime / total };
+}
+
+const ROCK = { sand: 'sandstone', clay: 'shale', lime: 'limestone' };
+function rockOf(cfg, s) {
+  const sh = shares(cfg, s);
+  const top = Math.max(...FAMILIES.map((f) => sh[f]));
+  if (top < (s.mods.dominance ?? cfg.layer.dominance)) return 'conglomerate';
+  const tied = FAMILIES.filter((f) => sh[f] === top);
+  return ROCK[tied.includes(s.lastFamily) ? s.lastFamily : tied[0]];
+}
+
+const canBury = (cfg, s) => s.runTotal >= cfg.prestige.threshold.first[0];
+
+return { neutralMods, newRun, upgradeList, upgradeUnlocked, openUpgrades, deepMult, unitCost, bulkCost, maxAffordable, milestoneCount, generatorMult, baseline, envMult, setEnvironment, clickValue, floodMult, floodDuration, floodFill, floodUnlocked, bulkUnlocked, bulkSizes, buyGenerator, buyUpgrade, affordableUpgrades, buyAllUpgrades, floodReady, releaseFlood, settle, step, offline, unitMix, shares, ROCK, rockOf, canBury };
+})();
+
+// ---------- prestige.js ----------
+const $prestige = (() => {
+// Prestige strata: pure functions on a game object { meta, run }. No clock; the climates come from a seed saved with the game.
+
+const {
+  newRun, neutralMods, rockOf, unitMix, baseline, unitCost, settle, openUpgrades, buyUpgrade, buyGenerator, setEnvironment, ROCK,
+} = $economy;
+
+const newGame = (cfg, seed = cfg.prestige.climate.seed) => {
+  const g = {
+    meta: {
+      layers: [], bands: [], ranges: [], veins: [], crystals: 0, elevation: cfg.prestige.elevation.start,
+      burials: 0, metamorphoses: 0, cycleSediment: 0, cycleTarget: 0, eraSediment: 0, eraTarget: 0, bulk: false, plan: null, finished: false,
+      seed, columnBurials: 0, autoBuy: true,
+    },
+    run: null,
+  };
+  g.run = startRun(cfg, g.meta);
+  return g;
+};
+const cloneGame = (g) => structuredClone(g);
+
+const FAMILY_OF = Object.fromEntries(Object.entries(ROCK).map(([f, r]) => [r, f]));
+// Rock the player plans for the current run: a list from bottom to top, or 'climate' to follow the weather.
+const planned = (cfg, meta) => {
+  if (meta.plan === 'climate') return { rainy: 'sandstone', still: 'shale', warm: 'limestone' }[climateOf(cfg, meta)] ?? null;
+  return meta.plan ? meta.plan[meta.layers.length % meta.plan.length] : null;
+};
+
+const has = (cfg, meta, id) => (meta.veins.includes(id) ? cfg.prestige.veins.find((v) => v.id === id) : null);
+const rangeTypes = (meta) => meta.ranges.map((r) => r.type);
+const columnSize = (cfg, meta) => (rangeTypes(meta).includes('foldBelt') ? cfg.prestige.range.foldBelt.columnSize : cfg.prestige.columnSize);
+
+// ---------- climate ----------
+// A number from 0 to 1 that depends only on its arguments (mulberry32 on a mixed seed).
+function chance(seed, column, k) {
+  let a = (Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(column + 1, 0xc2b2ae35) ^ Math.imul(k + 1, 0x27d4eb2f)) >>> 0;
+  a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+// Climates of the first `n` runs of a column. The very first run has none; the first column follows the fixed cycle.
+// Later columns shuffle the five climates, then shuffle them again for the runs after the fifth; two equal ones never touch.
+function climatesOf(cfg, meta, n) {
+  const { cycle } = cfg.prestige.climate; const column = meta.metamorphoses + meta.ranges.length;
+  if (column === 0) return Array.from({ length: n }, (_, i) => (i ? cycle[(i - 1) % cycle.length] : null));
+  const out = [];
+  for (let k = 0; out.length < n;) {
+    const bag = [...cycle];
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(chance(meta.seed, column, k++) * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    if (bag[0] === out.at(-1)) bag.push(bag.shift());
+    out.push(...bag);
+  }
+  return out.slice(0, n);
+}
+const climateOf = (cfg, meta) => climatesOf(cfg, meta, meta.columnBurials + 1).at(-1);
+
+// Contacts, bottom to top: layers[i] lies under layers[i + 1].
+function contacts(layers) {
+  const c = { trap: 0, spring: 0, cavern: 0, thick: layers.map(() => 0) };
+  for (let i = 0; i + 1 < layers.length; i++) {
+    const lo = layers[i].rock; const up = layers[i + 1].rock;
+    if (lo === 'conglomerate' || up === 'conglomerate') continue;
+    if (lo === up) { c.thick[i]++; c.thick[i + 1]++; }
+    if (up === 'shale' && lo === 'sandstone') c.trap++;
+    if (up === 'limestone' && lo === 'shale') c.spring++;
+    if (up === 'sandstone' && lo === 'limestone') c.cavern++;
+  }
+  return c;
+}
+
+// Every gneiss band strengthens all contacts.
+const contactPowerOf = (cfg, meta) => 1 + cfg.prestige.band.gneiss.contacts * meta.bands.filter((b) => b.type === 'gneiss').length;
+
+function deriveMods(cfg, meta) {
+  const P = cfg.prestige; const m = neutralMods();
+  const k = contacts(meta.layers);
+  const contactPower = contactPowerOf(cfg, meta);
+  const rockPower = has(cfg, meta, 'finerSilt')?.rocks ?? 1;
+  let flood = 1 + (has(cfg, meta, 'floodMemory')?.flood ?? 0);
+  meta.layers.forEach((l, i) => {
+    const s = (1 + P.thickBed * k.thick[i]) * rockPower;
+    m.global *= l.mult;
+    if (l.rock === 'sandstone') { flood += P.rocks.sandstone.flood * s; m.global *= 1 + P.rocks.sandstone.global * s; }
+    if (l.rock === 'shale') { flood += P.rocks.shale.flood * s; m.global *= 1 + P.rocks.shale.global * s; }
+    if (l.rock === 'limestone') { m.cost *= 1 - P.rocks.limestone.cost * s; m.global *= 1 + P.rocks.limestone.global * s; }
+    if (l.rock === 'conglomerate') m.global *= 1 + P.rocks.conglomerate.global;
+  });
+  m.global *= (1 + P.contacts.spring * contactPower) ** k.spring;
+  m.milestones *= (1 - P.contacts.cavern * contactPower) ** k.cavern;
+  for (const b of meta.bands) {
+    m.global *= b.mult;
+    if (b.type === 'quartzite') flood += P.band.quartzite.flood;
+    if (b.type === 'slate') { flood += P.band.slate.flood; m.global *= 1 + P.band.slate.global; }
+    if (b.type === 'marble') { m.cost *= 1 - P.band.marble.cost; m.global *= 1 + P.band.marble.global; }
+  }
+  for (const r of meta.ranges) {
+    m.global *= r.mult;
+    if (r.type === 'volcanicArc') { flood += P.range.volcanicArc.flood; m.cost *= P.range.volcanicArc.cost; }
+    if (r.type === 'shield') { m.global *= P.range.shield.global; flood += P.range.shield.flood; }
+  }
+  m.cost *= has(cfg, meta, 'hardWater')?.costMult ?? 1;
+  m.global *= has(cfg, meta, 'groundswell')?.global ?? 1;
+  m.milestones *= has(cfg, meta, 'wornChannels')?.milestones ?? 1;
+  m.steer = (has(cfg, meta, 'dowsing')?.steer ?? cfg.flood.steer) / cfg.flood.steer;
+  m.dominance = has(cfg, meta, 'finerSilt')?.dominance ?? null;
+  m.flood = Math.min(P.floodPower.max, Math.max(P.floodPower.min, flood));
+  const climate = climateOf(cfg, meta);
+  const fam = { rainy: 'sand', still: 'clay', warm: 'lime' }[climate];
+  if (fam) m.climate[fam] = P.climate.weight;
+  if (climate === 'stormy') { m.floodFill = P.climate.stormy.fill; m.floodTime = P.climate.stormy.duration; }
+  if (climate === 'calm') { m.cost *= P.climate.calm.cost; m.flood *= P.climate.calm.flood; } // after the limits on flood power
+  m.maxGenerator = meta.ranges.length ? 9 : meta.metamorphoses ? 8 : meta.burials ? 7 : 6;
+  m.bulk = meta.bulk;
+  if (meta.burials) m.bulkSizes = [cfg.bulk.size, cfg.bulk.afterBurial, ...(meta.metamorphoses ? [cfg.bulk.afterMetamorphosis] : [])];
+  m.environment = meta.burials > 0;
+  m.environmentPrice = has(cfg, meta, 'dowsing')?.environment ?? P.environment.production;
+  m.autoGens = !meta.autoBuy ? 0 : meta.ranges.length ? P.auto.gensAfterRange : P.auto.gens[Math.min(meta.metamorphoses, P.auto.gens.length - 1)];
+  m.upgradeShare = has(cfg, meta, 'deepTime')?.upgradeShare ?? cfg.prestige.auto.upgradeShare; // used only with auto-buyers
+  return m;
+}
+
+function startRun(cfg, meta, previous) {
+  const run = newRun(cfg, deriveMods(cfg, meta));
+  const head = cfg.prestige.headStart.filter((h) => meta.burials >= h.burials).at(-1);
+  head?.units.forEach((n, i) => { run.owned[i] = n; });
+  if (previous && has(cfg, meta, 'floodMemory')) run.upgrades = previous.upgrades.filter((u) => u.startsWith('flood'));
+  setEnvironment(run, FAMILY_OF[planned(cfg, meta)] ?? null);
+  return run;
+}
+
+// ---------- Burial ----------
+function burialThreshold(cfg, meta) {
+  const t = cfg.prestige.threshold;
+  const n = Math.min(meta.layers.length, columnSize(cfg, meta) - 1);
+  return meta.metamorphoses === 0 ? t.first[n] : t.base[Math.min(meta.metamorphoses, t.base.length) - 1] * t.layerFactor ** n;
+}
+const mayBury = (cfg, g) => g.run.runTotal >= burialThreshold(cfg, g.meta) * (1 - 1e-12);
+function layerMult(cfg, g) {
+  const c = cfg.prestige.compaction; const { meta, run } = g;
+  const fold = rangeTypes(meta).includes('foldBelt') ? cfg.prestige.range.foldBelt.layer : 1;
+  return c.mult * fold * Math.max(1, run.runTotal / burialThreshold(cfg, meta)) ** (has(cfg, meta, 'denseGrain')?.exponent ?? c.exponent);
+}
+function bury(cfg, g) {
+  if (!mayBury(cfg, g)) return false;
+  const { meta, run } = g;
+  const target = burialThreshold(cfg, meta);
+  const layer = { rock: rockOf(cfg, run), mult: layerMult(cfg, g) };
+  meta.cycleSediment += run.runTotal; meta.eraSediment += run.runTotal;
+  meta.cycleTarget += target; meta.eraTarget += target;
+  if (meta.layers.length >= columnSize(cfg, meta)) meta.layers.shift(); // the bottom layer is subducted
+  meta.layers.push(layer);
+  meta.burials++; meta.columnBurials++;
+  meta.bulk = true;
+  g.run = startRun(cfg, meta, run);
+  return layer;
+}
+
+// ---------- Metamorphosis ----------
+const mayMetamorphose = (cfg, g) => g.meta.layers.length >= columnSize(cfg, g.meta) && g.meta.bands.length < cfg.prestige.bandsPerRange;
+function bandTypeOf(cfg, layers) {
+  const n = (r) => layers.filter((l) => l.rock === r).length;
+  if (n('sandstone') >= cfg.prestige.band.pure) return 'quartzite';
+  if (n('shale') >= cfg.prestige.band.pure) return 'slate';
+  if (n('limestone') >= cfg.prestige.band.pure) return 'marble';
+  return 'gneiss';
+}
+function crystalGain(cfg, meta) {
+  const c = cfg.prestige.crystals;
+  const traps = contacts(meta.layers).trap * cfg.prestige.contacts.trap * contactPowerOf(cfg, meta);
+  return Math.floor(c.base * Math.max(1, meta.cycleSediment / meta.cycleTarget) ** c.exponent + traps + 1e-9);
+}
+function metamorphose(cfg, g) {
+  if (!mayMetamorphose(cfg, g)) return false;
+  const { meta, run } = g; const P = cfg.prestige;
+  const excess = Math.max(1, meta.cycleSediment / meta.cycleTarget) ** P.compaction.exponent;
+  const band = { type: bandTypeOf(cfg, meta.layers), mult: P.band.mult * excess ** P.band.carry };
+  meta.crystals += crystalGain(cfg, meta);
+  meta.bands.push(band);
+  meta.layers = []; meta.cycleSediment = 0; meta.cycleTarget = 0; meta.metamorphoses++; meta.columnBurials = 0;
+  g.run = startRun(cfg, meta, run);
+  return band;
+}
+function buyVein(cfg, g, id) {
+  const v = cfg.prestige.veins.find((x) => x.id === id);
+  if (!v || g.meta.veins.includes(id) || g.meta.crystals < v.cost) return false;
+  g.meta.crystals -= v.cost;
+  g.meta.veins.push(id);
+  g.run.mods = deriveMods(cfg, g.meta);
+  return true;
+}
+
+// ---------- Orogeny ----------
+const mayRaise = (cfg, g) => g.meta.bands.length >= cfg.prestige.bandsPerRange && !g.meta.finished;
+function raise(cfg, g, type) {
+  if (!mayRaise(cfg, g) || rangeTypes(g.meta).includes(type)) return false;
+  const { meta, run } = g; const P = cfg.prestige;
+  const q = Math.max(1, meta.eraSediment / meta.eraTarget);
+  meta.elevation += P.elevation.gain * q ** P.elevation.exponent;
+  meta.ranges.push({ type, mult: P.range.mult * q ** (P.compaction.exponent * P.range.carry) });
+  meta.layers = []; meta.bands = []; meta.columnBurials = 0;
+  meta.cycleSediment = meta.cycleTarget = meta.eraSediment = meta.eraTarget = 0;
+  if (meta.ranges.length >= P.ranges) meta.finished = true;
+  g.run = startRun(cfg, meta, run);
+  return true;
+}
+
+// ---------- automation ----------
+
+// Sediment at which each auto-buyer acts: cost / share.
+function autoOptions(cfg, g) {
+  const { run } = g; const a = cfg.prestige.auto; const out = [];
+  for (let i = 0; i < Math.min(run.mods.autoGens, run.mods.maxGenerator); i++) {
+    if (i > 0 && !run.owned[i - 1] && !run.owned[i]) continue;
+    out.push({ gen: i, at: unitCost(cfg, run, i) / a.share });
+  }
+  if (run.mods.upgradeShare) for (const u of openUpgrades(cfg, run)) out.push({ up: u.id, at: u.cost / run.mods.upgradeShare });
+  return out;
+}
+const nextAuto = new WeakMap(); // sediment at which the next automatic purchase happens, while nothing changes
+function autoBuy(cfg, g) {
+  let bought = 0;
+  if (!g.run.mods.autoGens) return 0;
+  const key = () => `${g.run.owned.join()}|${g.run.upgrades.length}`;
+  const known = nextAuto.get(g.run);
+  if (known && known.cfg === cfg && known.mods === g.run.mods && g.run.sediment * (1 + 1e-12) < known.at && known.key === key()) return 0;
+  for (;;) {
+    const x = autoOptions(cfg, g).reduce((b, o) => (!b || o.at < b.at ? o : b), null);
+    if (!x || x.at > g.run.sediment * (1 + 1e-12)) {
+      nextAuto.set(g.run, { cfg, mods: g.run.mods, at: x?.at ?? Infinity, key: key() });
+      return bought;
+    }
+    if (!(x.up ? buyUpgrade(cfg, g.run, x.up) : buyGenerator(cfg, g.run, x.gen, 1))) return bought;
+    bought++;
+  }
+}
+
+// Event-driven offline progress. Between two events production is constant, so each jump is exact.
+function offlineGame(cfg, g, seconds, on = () => {}) {
+  let left = Math.min(Math.max(0, seconds), cfg.offline.capSeconds); const total = left;
+  const auto = cfg.prestige.auto;
+  for (let guard = 0; guard < 200000; guard++) {
+    autoBuy(cfg, g);
+    const { run, meta } = g;
+    const mayAuto = meta.ranges.length > 0 && meta.layers.length < columnSize(cfg, meta);
+    const buryAt = mayAuto ? burialThreshold(cfg, meta) * auto.buryAt : Infinity;
+    if (run.runTotal >= buryAt * (1 - 1e-12)) { const l = bury(cfg, g); on('burial', total - left, l); continue; }
+    const rate = baseline(cfg, run) * cfg.offline.efficiency;
+    if (!(rate > 0) || left <= 0) break;
+    const next = run.mods.autoGens ? Math.min(...autoOptions(cfg, g).map((o) => o.at)) : Infinity;
+    const dt = Math.min(left, Math.max(0, (next - run.sediment) / rate), Math.max(0, (buryAt - run.runTotal) / rate));
+    settle(run, unitMix(cfg, run), rate * dt + (dt < left ? rate * 1e-9 : 0));
+    left -= dt;
+    if (left <= 1e-9) break;
+  }
+}
+
+return { newGame, cloneGame, FAMILY_OF, planned, columnSize, climatesOf, climateOf, contacts, deriveMods, burialThreshold, mayBury, layerMult, bury, mayMetamorphose, bandTypeOf, crystalGain, metamorphose, buyVein, mayRaise, raise, autoBuy, offlineGame };
+})();
+
+// ---------- engine.js ----------
+const $engine = (() => {
+// Prototype engine: game clock, input, saving. Every rule comes from sim/, unchanged. No DOM here.
+const { CONFIG } = $config;
+const E = $economy;
+const P = $prestige;
+
+const OFFLINE_AFTER = 120; // seconds; longer absences use the offline rules (GDD 9.2)
+const SAVE_KEY = 'orogeny.save';
+const VERSION = 1;
+const LOG_LIMIT = 4000;
+
+// `seed` decides the order of climates from the second column on; it is drawn once per game and saved.
+function createEngine(now = Date.now(), seed = Math.floor(Math.random() * 2 ** 32)) {
+  const g = P.newGame(CONFIG, seed);
+  return { g, startedAt: now, last: now, carry: 0, online: 0, steps: 0, clicks: 0, stirred: 0, holding: false, log: [], ended: false };
+}
+
+// ---------- playtest log: [online seconds, event, detail] ----------
+function note(e, event, detail = '') {
+  if (e.log.length < LOG_LIMIT) e.log.push([+e.online.toFixed(1), event, detail]);
+}
+
+// ---------- time ----------
+const SECOND = Math.round(1 / CONFIG.tick);
+function tick(e) {
+  if (e.steps++ % SECOND === 0) P.autoBuy(CONFIG, e.g); // once per second, as in GDD section 5
+  const rate = e.clicks > 0 ? 1 / CONFIG.tick : e.holding ? CONFIG.stir.holdRate : 0; // a queued click is one whole click in one step
+  if (e.clicks > 0) e.clicks--;
+  e.stirred += rate * CONFIG.tick; // clicks that counted, for the display
+  E.step(CONFIG, e.g.run, rate);
+  e.online += CONFIG.tick;
+}
+
+const unitsOf = (g) => g.run.owned.reduce((a, n) => a + n, 0);
+// Brings the game to `now`. Returns a summary when the time away was handled by the offline rules.
+function advance(e, now = Date.now(), speed = 1) {
+  const elapsed = Math.max(0, (now - e.last) / 1000);
+  e.last = now;
+  if (elapsed > OFFLINE_AFTER) {
+    const before = e.g.run.runTotal; const units = unitsOf(e.g);
+    P.offlineGame(CONFIG, e.g, elapsed);
+    e.carry = 0; e.steps = 0; e.clicks = 0; e.holding = false;
+    note(e, 'return', Math.round(elapsed));
+    return { away: elapsed, counted: Math.min(elapsed, CONFIG.offline.capSeconds), gained: e.g.run.runTotal - before, bought: unitsOf(e.g) - units };
+  }
+  e.carry += elapsed * speed;
+  const steps = Math.floor(e.carry / CONFIG.tick + 1e-9);
+  for (let i = 0; i < steps; i++) tick(e);
+  e.carry = Math.max(0, e.carry - steps * CONFIG.tick);
+  return null;
+}
+
+// ---------- what the screen explains ----------
+// A click is a fixed part (upgrades and column) plus a share of the automatic production.
+function clickParts(g) {
+  const base = E.baseline(CONFIG, g.run); const total = E.clickValue(CONFIG, g.run, base);
+  const share = CONFIG.stir.prodShare * base;
+  return { total, fixed: total - share, share };
+}
+// Everything gained per second now: sources (with a running flood) and stirring.
+function income(g, clicksPerSecond) {
+  const base = E.baseline(CONFIG, g.run);
+  const sources = base * (g.run.floodLeft > 0 ? E.floodMult(CONFIG, g.run) : 1);
+  const hand = Math.min(clicksPerSecond, CONFIG.stir.maxRate) * E.clickValue(CONFIG, g.run, base);
+  return { sources, hand, total: sources + hand };
+}
+
+// ---------- actions ----------
+function stir(e) {
+  if (!e.log.length) note(e, 'first stir');
+  e.clicks = Math.min(e.clicks + 1, 2); // faster input than one click per step is ignored
+}
+
+const generatorVisible = (g, i) => i < g.run.mods.maxGenerator && (i === 0 || g.run.owned[i - 1] > 0 || g.run.owned[i] > 0);
+
+// size: 1, 10, 25 or 'max'. What one press would buy now: up to that many units, as many as the player can afford.
+function offer(g, i, size) {
+  const k = Math.max(1, Math.min(size === 'max' ? Infinity : size, E.maxAffordable(CONFIG, g.run, i)));
+  const cost = E.bulkCost(CONFIG, g.run, i, k);
+  return { k, cost, can: cost <= g.run.sediment };
+}
+const sizes = (g) => {
+  const list = [1, ...E.bulkSizes(CONFIG, g.run)];
+  return list.length > 1 ? [...list, 'max'] : list;
+};
+
+function buy(e, i, size = 1) {
+  const { g } = e;
+  if (!generatorVisible(g, i)) return false;
+  const { k } = offer(g, i, size);
+  if (!E.buyGenerator(CONFIG, g.run, i, k)) return false;
+  if (E.bulkUnlocked(CONFIG, g.run)) g.meta.bulk = true;
+  note(e, 'buy', `${CONFIG.generators[i].id} ${k}`);
+  return true;
+}
+function upgrade(e, id) {
+  if (!E.buyUpgrade(CONFIG, e.g.run, id)) return false;
+  note(e, 'upgrade', id);
+  return true;
+}
+const affordableUpgrades = (g) => E.affordableUpgrades(CONFIG, g.run);
+const upgradeAll = (e) => affordableUpgrades(e.g).filter((u) => upgrade(e, u.id)).length;
+
+function flood(e, family) {
+  if (!E.releaseFlood(CONFIG, e.g.run, family)) return false;
+  note(e, 'flood', family);
+  return true;
+}
+function environment(e, family) {
+  if (!E.setEnvironment(e.g.run, family)) return false;
+  note(e, 'environment', family ?? 'none');
+  return true;
+}
+function plan(e, value) {
+  e.g.meta.plan = value;
+  note(e, 'plan', value === null ? 'none' : typeof value === 'string' ? value : value.map((x) => x ?? '-').join(' '));
+}
+
+// What Burial would give now.
+function burialPreview(g) {
+  const rock = E.rockOf(CONFIG, g.run);
+  const mult = P.layerMult(CONFIG, g);
+  const under = g.meta.layers.at(-1)?.rock;
+  const pair = under ? P.contacts([{ rock: under }, { rock }]) : null;
+  const contact = !pair ? null : pair.trap ? 'trap' : pair.spring ? 'spring' : pair.cavern ? 'cavern' : pair.thick[0] ? 'thick' : null;
+  const gain = P.deriveMods(CONFIG, { ...g.meta, layers: [...g.meta.layers, { rock, mult }] }).global / g.run.mods.global; // sediment part x rock and contact part
+  return { rock, mult, contact, gain, threshold: P.burialThreshold(CONFIG, g.meta), ready: P.mayBury(CONFIG, g) };
+}
+const columnFull = (g) => g.meta.layers.length >= P.columnSize(CONFIG, g.meta);
+const finished = (g) => g.meta.bands.length >= CONFIG.prestige.bandsPerRange; // the prototype ends before the first Orogeny
+// Climates of the runs of this column, first to last. The first run of the game has none.
+const forecast = (g) => P.climatesOf(CONFIG, g.meta, P.columnSize(CONFIG, g.meta));
+
+function bury(e) {
+  if (columnFull(e.g) || finished(e.g)) return null; // a full column waits for the Metamorphosis
+  const before = e.g.run.mods.global; const { contact } = burialPreview(e.g);
+  const layer = P.bury(CONFIG, e.g);
+  if (!layer) return null;
+  note(e, 'burial', layer.rock);
+  e.clicks = 0;
+  if (columnFull(e.g)) note(e, 'column full');
+  return { ...layer, contact, gain: e.g.run.mods.global / before };
+}
+
+// ---------- Metamorphosis ----------
+// What it would give now. `column` is what the six layers are worth, `band` what replaces them.
+function fusionPreview(g) {
+  if (!P.mayMetamorphose(CONFIG, g)) return null;
+  const { meta } = g; const type = P.bandTypeOf(CONFIG, meta.layers);
+  const after = structuredClone({ meta, run: { ...g.run, mods: null } }); const made = P.metamorphose(CONFIG, after);
+  const bare = P.deriveMods(CONFIG, { ...meta, layers: [] }).global;
+  const traps = P.contacts(meta.layers).trap;
+  return { type, mult: made.mult, crystals: P.crystalGain(CONFIG, meta), traps, column: g.run.mods.global / bare, band: after.run.mods.global / bare };
+}
+function fuse(e) {
+  const p = fusionPreview(e.g); if (!p) return null;
+  P.metamorphose(CONFIG, e.g);
+  note(e, 'metamorphosis', `${p.type} +${p.crystals}`);
+  e.clicks = 0;
+  if (finished(e.g)) { e.ended = true; note(e, 'three bands'); }
+  return p;
+}
+function vein(e, id) {
+  if (!P.buyVein(CONFIG, e.g, id)) return false;
+  note(e, 'vein', id);
+  return true;
+}
+const veinReady = (g) => CONFIG.prestige.veins.some((v) => !g.meta.veins.includes(v.id) && v.cost <= g.meta.crystals);
+function autoBuying(e, on) {
+  e.g.meta.autoBuy = on; e.g.run.mods = P.deriveMods(CONFIG, e.g.meta);
+  note(e, 'auto-buy', on ? 'on' : 'off');
+}
+
+// ---------- saving (GDD 9.4) ----------
+function toSave(e, now = Date.now()) {
+  const { mods, ...run } = e.g.run; // modifiers are recalculated on load
+  return JSON.stringify({ version: VERSION, savedAt: now, startedAt: e.startedAt, run, meta: e.g.meta, online: +e.online.toFixed(1), log: e.log });
+}
+function fromSave(text) {
+  const d = JSON.parse(text);
+  const fresh = P.newGame(CONFIG);
+  const number = (x) => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+  const list = (x) => (Array.isArray(x) ? x : []);
+  const ok = d?.version === VERSION && number(d.savedAt) && number(d.run?.sediment) && number(d.run?.runTotal)
+    && Array.isArray(d.run.owned) && d.run.owned.length === CONFIG.generators.length && d.run.owned.every(number)
+    && Array.isArray(d.run.upgrades) && ['sand', 'clay', 'lime'].every((f) => number(d.run.deposit?.[f]))
+    && Array.isArray(d.meta?.layers) && d.meta.layers.every((l) => number(l.mult) && ['sandstone', 'shale', 'limestone', 'conglomerate'].includes(l.rock)) && number(d.meta.burials)
+    && list(d.meta.bands).every((b) => number(b.mult) && ['quartzite', 'slate', 'marble', 'gneiss'].includes(b.type)) && number(d.meta.crystals ?? 0);
+  if (!ok) throw new Error('This text is not a valid save.');
+  const known = new Set(E.upgradeList(CONFIG).map((u) => u.id));
+  const g = { meta: { ...fresh.meta, ...d.meta }, run: { ...fresh.run, ...d.run, upgrades: d.run.upgrades.filter((u) => known.has(u)) } };
+  const veins = new Set(CONFIG.prestige.veins.map((v) => v.id)); g.meta.veins = list(d.meta.veins).filter((v) => veins.has(v));
+  // Saves from before the shuffled climates have only the first column, and no seed.
+  if (!number(d.meta.columnBurials)) g.meta.columnBurials = g.meta.metamorphoses ? g.meta.layers.length : g.meta.burials;
+  if (!number(d.meta.seed)) g.meta.seed = Math.floor(d.startedAt ?? d.savedAt) % 2 ** 32;
+  g.run.mods = P.deriveMods(CONFIG, g.meta);
+  return { g, startedAt: d.startedAt ?? d.savedAt, last: d.savedAt, carry: 0, online: d.online ?? 0, steps: 0, clicks: 0, stirred: 0, holding: false, log: Array.isArray(d.log) ? d.log : [], ended: finished(g) };
+}
+
+return { OFFLINE_AFTER, SAVE_KEY, createEngine, note, tick, advance, clickParts, income, stir, generatorVisible, offer, sizes, buy, upgrade, affordableUpgrades, upgradeAll, flood, environment, plan, burialPreview, columnFull, finished, forecast, bury, fusionPreview, fuse, vein, veinReady, autoBuying, toSave, fromSave };
+})();
+
+// ---------- strings.js ----------
+const $strings = (() => {
+// All text shown to the player, in English and Italian. Names in English come from the GDD.
+const STRINGS = {
+  en: {
+    title: 'Orogeny', sediment: 'sediment', perSecond: '/s', menu: 'Menu',
+    stir: 'Stir the water', stirHint: 'Tap the water, or hold it down', perClick: '+{n} sediment per click', why: 'What a click is worth', whyNote: 'Now +{n} sediment. See where it comes from.', whyOpen: 'See the parts', whyTitle: 'One click is worth {n}', whyBase: 'Base', whyColumn: 'Rock column', whyFixed: 'Fixed part', whySources: '{p}% of your sources ({n}/s)', whyTotal: 'One click', whyText: 'The share from your sources makes clicks grow along with them.', whyMore: 'You can still buy, under Upgrades: {x}.', holdRate: 'Holding down counts as {n} clicks per second.', fromSources: '{n} sources', fromHand: '{n} by hand',
+    tabBuy: 'Build', tabLayer: 'Layer', tabColumn: 'Column',
+    generators: 'Sources of sediment', upgrades: 'Upgrades', buyAll: 'Buy all', amount: 'Buy', max: 'Max',
+    each: 'each', next: 'Doubles at', noUpgrade: 'Next upgrade', needs: 'Needs',
+    layer: 'The layer you are forming', layerSoon: 'Your sources decide which rock this becomes.',
+    becomes: 'Becomes', noRock: 'No family is at {p}%, so it becomes {x}. That is a good rock too.', oneRock: '{x} is at {p}% or more, so it decides the rock.', compare: 'Compare the rocks', compareFrom: '{x} at {p}% or more', compareNone: 'No family at {p}%', compareNow: 'Your layer now', compareText: 'The rock gives its bonus from the next run on. From the second layer, neighbours count too: two equal layers strengthen each other, and some pairs give a bonus.',
+    flood: 'Flood', floodFill: 'Filling', floodTitle: 'Flood: sources ×{n} for {s} s', floodNote: 'You gain the same with any of them. {p}% of the extra sediment goes to the family you choose: it pushes the rock, but does not decide it alone.', floodReady: 'Ready: choose a family', floodOn: 'Running', more: { sand: 'More sand', clay: 'More clay', lime: 'More lime' }, floodLocked: 'Buy a River Delta to unlock floods',
+    environment: 'Environment', environmentAsk: 'Environment: which rock do you want?', environmentOff: 'No preference: sources and floods decide the rock.', environmentOn: '{x} counts double and pushes towards {r}. You produce {p}% less.', none: 'None',
+    climate: 'Climate', forecast: 'Climate of each layer', now: 'now', noClimate: 'No climate', environmentFree: '{x} counts double and pushes towards {r}. With Dowsing it costs nothing.', how: 'How Environment and Climate work', howTitle: 'Environment and Climate', howEnv: 'You choose it, and can change it at any time. The chosen family counts ×{w} in the layer, but all production falls by {p}%. It applies to the sediment you produce from then on.', howEnvFree: 'You choose it, and can change it at any time. The chosen family counts ×{w} in the layer. With Dowsing production no longer falls. It applies to the sediment you produce from then on.', howReset: 'It goes back to None at the start of each run.', howClimate: 'You do not choose it. It changes at every Burial. The first column has a fixed order; from the second on the order is shuffled, but you always see the whole column in advance.', howNow: 'Now', howBoth: 'What to expect', howShare: 'Share of one family when your sources are balanced. It needs {p}% to decide the rock.', howNone: 'No help', howOnlyClimate: 'Favourable climate only', howOnlyEnv: 'Environment only', howAll: 'Environment and favourable climate', howFlood: 'Purchases and floods still count, and can move these numbers.', plan: 'Rock plan', planNote: 'Chooses the Environment for you at the start of each run.', planOff: 'Off', planClimate: 'Follow the climate', planOwn: 'My own order', position: 'Layer',
+    column: 'Rock column', empty: 'Nothing yet. Bury this run and it becomes the first layer, forever under the next ones.', total: 'Production from the column',
+    bury: 'Bury this run', buryAt: 'Burial at', buryShort: 'Bury', made: 'Produced in this run: {a} of {b} ({p}%).', buryPace: 'The percentage rises slowly at first and fast near the end, because your production keeps growing.', buryWhat: 'When you get there you can turn this run into a rock layer. You start again from zero, but the layer raises all production for good.', buryReady: 'Ready to bury', lost: 'You lose sediment, sources and upgrades. You keep the layer.', confirm: 'Bury this run?', confirmYes: 'Bury', confirmNo: 'Not yet', confirmLast: 'This cannot be undone.', fromSediment: 'From sediment', fromRock: 'From the rock, {x}', fromContact: 'From rock and contact', seams: 'Contacts between layers', seamsText: 'A contact is a bonus. It forms by itself when certain rocks lie one on top of the other, and it lasts as long as the layers do.', seamsPair: '{a} on top of {b}', seamsSame: 'Two equal rocks', seamsNow: 'Possible now', seamsNone: 'Conglomerate forms no contacts, above or below. “Possible now” marks what the next layer can form with the one on top of your column.', gainAll: 'All production', gainWhy: 'The sediment part is ×{n} at the threshold, and grows a little if you produce more.', layerFrom: '×{n} from sediment', newContact: 'New contact', full: 'The column is full',
+    goalFuse: 'Next: fuse the six layers into a band.', goalVein: 'You have {n} Crystals: open your first Vein, under Column.', goalEnd: 'Three bands: this is the end of the prototype.',
+    fuse: 'Fuse the column', fuseShort: 'Fuse', fuseAsk: 'Fuse the six layers?', fuseWhat: 'This is the Metamorphosis: the six layers become one band, which stays under the next columns.', fuseLost: 'You lose the six layers, sediment, sources and upgrades. You keep the band, Crystals and Veins.', fuseColumn: 'Production from the six layers', fuseBand: 'Production from the band', fuseCrystals: 'Crystals', fuseLess: 'At first you will produce less than now. New layers then pile up on the band, and both multiply.', fused: 'A new band of {x}', fusedCrystals: 'You receive {n} Crystals.',
+    fusedFirst: 'What is new:', fusedNews: ['Crystals buy Veins, under Column: improvements you never lose.', 'Automatic purchases build your first sources for you, even while you are away. You can switch them off.', 'A new source, the Abyssal Fan, after the Glacier. You can also buy 100 at a time.', 'From now on every column has its climates in a new order. You see all of them in advance.'], fusedSecond: 'Automatic purchases now cover {n} sources.',
+    bands: 'Bands', bandsHow: 'Which band you get', bandsText: 'At the Metamorphosis the band depends on the six layers.', bandPure: 'At least {n} layers of {x}', bandMixed: 'Any other column', bandNow: 'Your column now', bandFrom: 'Production ×{n}', emptyBand: 'The next run you bury becomes the first layer on top of the band.',
+    crystals: 'Crystals', crystalsHave: 'You have {n}', veins: 'Veins', veinsNote: 'Improvements you never lose. Each is bought once, with Crystals.', veinsOpen: 'Open', veinDone: 'Vein opened', auto: 'Automatic purchases', autoOn: 'On', autoOff: 'Off', autoNote: 'They buy the first {n} sources and the upgrades, a little at a time: at most {p}% of your sediment for each unit.', awayBought: 'Sources bought automatically',
+    goalStir: 'Stir until you have {n} sediment, then buy a Rivulet.', goalBuy: 'Next: buy your first {x} ({n}).', locked: '{x} appears once you own a {y}.', goalLocked: 'Next: {x} appears once you own a {y}.', goalBulk: 'Next: buying ×10 and Max at {n} units in total.', goalBury: 'Next: bury this run at {n} sediment produced.', goalNow: 'This run can become rock. Bury it to start again, stronger.',
+    away: 'While you were away', awayTime: 'Time counted', awayGain: 'Sediment gained', go: 'Continue',
+    buried: 'A new layer of {x}', buriedGain: 'All production is now ×{n} compared with before.', buriedFirst: 'Your sources start again from zero, but each one now produces much more. You also unlocked the Glacier and larger purchases. Under Column you can now choose which rock to aim for.', buriedSecond: 'You also unlocked the Rock plan, under Column.', buriedFull: 'The column is full: you can now fuse the six layers into a band.',
+    end: 'Three bands: end of the prototype', endText: 'The three bands would now rise into a mountain range. That part of the game does not exist yet. Thank you for playing.', endTime: 'Time since the start', endOnline: 'Time playing', keep: 'Keep looking around',
+    save: 'Save as text', saveNote: 'Copy this text to keep your game or move it to another device.', copy: 'Copy', copied: 'Copied', copyFail: 'Select the text and copy it by hand.', load: 'Load this text', loadBad: 'This text is not a valid save. Your game has not changed.', loaded: 'Game loaded',
+    data: 'Playtest notes', dataNote: 'A list of what you did and when. It stays on this device unless you copy it and send it.', dataSend: 'A list of what you did and when. When you stop playing, copy it and send it to the person who invited you: it shows where the game gets stuck. The game sends nothing by itself.', restart: 'New game', restartNote: 'This deletes your game for good.', restartYes: 'Delete and start again', cancel: 'Cancel', close: 'Close', language: 'Language',
+    noStorage: 'This browser is not letting the game save. Copy your save as text before you leave.', badSave: 'The saved game could not be read. Its text is in the menu, so you can copy it before you start again.',
+    speed: 'Test speed', speedNote: 'Only for trying the game out. Time away always counts at normal speed. It goes back to ×1 when you reopen the page.', milestone: '{x} now produces double',
+    families: { sand: 'Sand', clay: 'Clay', lime: 'Lime' },
+    rocks: { sandstone: 'Sandstone', shale: 'Shale', limestone: 'Limestone', conglomerate: 'Conglomerate', quartzite: 'Quartzite', slate: 'Slate', marble: 'Marble', gneiss: 'Gneiss' },
+    bandEffects: { quartzite: 'Stronger floods', slate: 'Production ×1.25, weaker floods', marble: 'Sources cost 20% less, production ×1.1', gneiss: 'All contacts are 25% stronger' },
+    veinNames: {}, veinEffects: { floodMemory: 'Stronger floods. Flood upgrades are kept after every reset', wornChannels: 'Sources double with 5% fewer units', dowsing: '40% of the extra sediment of a flood goes to the family you choose, instead of 25%. Environment no longer lowers production', denseGrain: 'Layers gain more when you produce beyond the threshold', deepTime: 'Automatic purchases buy upgrades sooner', hardWater: 'Sources cost 80% less', groundswell: 'All production ×1.5', finerSilt: 'Rock effects are 25% stronger, and 40% of one family is enough to decide the rock' },
+    rockEffects: { sandstone: 'Stronger floods, production ×1.15', shale: 'Production ×1.13, weaker floods', limestone: 'Sources cost 10% less, production ×1.12', conglomerate: 'Production ×1.2, no contacts' },
+    contacts: { trap: 'Reservoir: +0.5 Crystals at the next Metamorphosis', spring: 'Spring line: production ×1.2', cavern: 'Cavern: sources double with 4% fewer units', thick: 'Thick bed: the effects of both rocks are 40% stronger' },
+    climates: { rainy: 'Rainy', still: 'Still', warm: 'Warm', stormy: 'Stormy', calm: 'Calm' },
+    climateEffects: { rainy: 'sand counts ×{n}', still: 'clay counts ×{n}', warm: 'lime counts ×{n}', stormy: 'floods fill in {a} s instead of {b}, but last {c}% less', calm: 'sources cost {d}% less, floods are {e}% weaker' },
+    gens: {}, ups: {}, effects: { stir: 'Fixed part of each click ×{n}', floodMult: 'Stronger floods', floodDuration: 'Floods last {n} s longer', family: 'All {x} sources ×{n}', deep: 'All sources ×{n}', generator: '{x} ×{n}' },
+  },
+  it: {
+    title: 'Orogeny', sediment: 'sedimento', perSecond: '/s', menu: 'Menu',
+    stir: 'Smuovi l’acqua', stirHint: 'Tocca l’acqua o tieni premuto', perClick: '+{n} sedimento per clic', why: 'Quanto vale un clic', whyNote: 'Ora +{n} sedimento. Guarda da dove viene.', whyOpen: 'Vedi il conto', whyTitle: 'Un clic vale {n}', whyBase: 'Base', whyColumn: 'Colonna di roccia', whyFixed: 'Parte fissa', whySources: '{p}% delle fonti ({n}/s)', whyTotal: 'Un clic', whyText: 'La quota delle fonti fa crescere il clic insieme a loro.', whyMore: 'Tra le migliorie puoi ancora comprare: {x}.', holdRate: 'Tenere premuto vale {n} clic al secondo.', fromSources: '{n} dalle fonti', fromHand: '{n} a mano',
+    tabBuy: 'Costruisci', tabLayer: 'Strato', tabColumn: 'Colonna',
+    generators: 'Fonti di sedimento', upgrades: 'Migliorie', buyAll: 'Compra tutte', amount: 'Compra', max: 'Max',
+    each: 'l’una', next: 'Raddoppia a', noUpgrade: 'Prossima miglioria', needs: 'Servono',
+    layer: 'Lo strato che stai formando', layerSoon: 'Le fonti che compri decidono quale roccia diventa.',
+    becomes: 'Diventa', noRock: 'Nessuna famiglia è al {p}%: diventa {x}. È una buona roccia anche questa.', oneRock: '{x} è almeno al {p}%: decide la roccia.', compare: 'Confronta le rocce', compareFrom: '{x} almeno al {p}%', compareNone: 'Nessuna famiglia al {p}%', compareNow: 'Il tuo strato ora', compareText: 'La roccia dà il suo bonus dalla partita successiva. Dal secondo strato contano anche i vicini: due strati uguali si rafforzano e alcune coppie danno un bonus.',
+    flood: 'Piena', floodFill: 'Si carica', floodTitle: 'Piena: fonti ×{n} per {s} s', floodNote: 'Guadagni lo stesso con tutte. Il {p}% del sedimento in più va alla famiglia scelta: spinge la roccia, ma non la decide da sola.', floodReady: 'Pronta: scegli una famiglia', floodOn: 'In corso', more: { sand: 'Più sabbia', clay: 'Più argilla', lime: 'Più calcare' }, floodLocked: 'Compra un Delta fluviale per sbloccare le piene',
+    environment: 'Ambiente', environmentAsk: 'Ambiente: quale roccia vuoi?', environmentOff: 'Nessuna preferenza: la roccia dipende da fonti e piene.', environmentOn: '{x} conta il doppio e spinge verso {r}. Produci il {p}% in meno.', none: 'Nessuno',
+    climate: 'Clima', forecast: 'Clima di ogni strato', now: 'ora', noClimate: 'Nessun clima', environmentFree: '{x} conta il doppio e spinge verso {r}. Con Rabdomanzia non costa nulla.', how: 'Come funzionano Ambiente e Clima', howTitle: 'Ambiente e Clima', howEnv: 'Lo scegli tu e puoi cambiarlo quando vuoi. La famiglia scelta conta ×{w} nello strato, ma tutta la produzione cala del {p}%. Vale per il sedimento che produci da quel momento.', howEnvFree: 'Lo scegli tu e puoi cambiarlo quando vuoi. La famiglia scelta conta ×{w} nello strato. Con Rabdomanzia la produzione non cala più. Vale per il sedimento che produci da quel momento.', howReset: 'All’inizio di ogni partita torna su Nessuno.', howClimate: 'Non lo scegli. Cambia a ogni Seppellimento. Nella prima colonna l’ordine è fisso; dalla seconda è mescolato, ma vedi sempre in anticipo tutta la colonna.', howNow: 'Ora', howBoth: 'Cosa aspettarti', howShare: 'Quota di una famiglia quando le fonti sono equilibrate. Per decidere la roccia serve il {p}%.', howNone: 'Nessun aiuto', howOnlyClimate: 'Solo clima favorevole', howOnlyEnv: 'Solo Ambiente', howAll: 'Ambiente e clima favorevole', howFlood: 'Acquisti e piene contano ancora, e possono spostare questi numeri.', plan: 'Piano delle rocce', planNote: 'Sceglie Ambiente al posto tuo all’inizio di ogni partita.', planOff: 'Spento', planClimate: 'Segui il clima', planOwn: 'Ordine mio', position: 'Strato',
+    column: 'Colonna di roccia', empty: 'Ancora niente. Seppellisci questa partita e diventerà il primo strato, per sempre sotto i prossimi.', total: 'Produzione dalla colonna',
+    bury: 'Seppellisci la partita', buryAt: 'Seppellimento a', buryShort: 'Seppellisci', made: 'Prodotti in questa partita: {a} su {b} ({p}%).', buryPace: 'La percentuale sale piano all’inizio e in fretta alla fine, perché la produzione continua a crescere.', buryWhat: 'Quando ci arrivi puoi trasformare la partita in uno strato di roccia. Riparti da zero, ma lo strato aumenta per sempre tutta la produzione.', buryReady: 'Pronta da seppellire', lost: 'Perdi sedimento, fonti e migliorie. Lo strato resta.', confirm: 'Seppellire questa partita?', confirmYes: 'Seppellisci', confirmNo: 'Non ancora', confirmLast: 'Non si può annullare.', fromSediment: 'Dal sedimento', fromRock: 'Dalla roccia, {x}', fromContact: 'Da roccia e combinazione', seams: 'Combinazioni di rocce', seamsText: 'Una combinazione è un vantaggio in più. Si forma da sola quando certe rocce stanno una sopra l’altra, e dura quanto gli strati.', seamsPair: '{a} sopra {b}', seamsSame: 'Due rocce uguali', seamsNow: 'Possibile ora', seamsNone: 'Il Conglomerato non forma combinazioni, né sopra né sotto. «Possibile ora» segna quelle che il prossimo strato può formare con quello in cima alla tua colonna.', gainAll: 'Tutta la produzione', gainWhy: 'La parte del sedimento vale ×{n} alla soglia e cresce un poco se produci di più.', layerFrom: '×{n} dal sedimento', newContact: 'Nuova combinazione', full: 'La colonna è piena',
+    goalFuse: 'Prossimo passo: fondere i sei strati in una banda.', goalVein: 'Hai {n} Cristalli: apri la tua prima Vena, in Colonna.', goalEnd: 'Tre bande: il prototipo finisce qui.',
+    fuse: 'Fondi la colonna', fuseShort: 'Fondi', fuseAsk: 'Fondere i sei strati?', fuseWhat: 'È la Metamorfosi: i sei strati diventano una sola banda, che resta sotto le prossime colonne.', fuseLost: 'Perdi i sei strati, sedimento, fonti e migliorie. Restano la banda, i Cristalli e le Vene.', fuseColumn: 'Produzione dai sei strati', fuseBand: 'Produzione dalla banda', fuseCrystals: 'Cristalli', fuseLess: 'All’inizio produrrai meno di adesso. Poi i nuovi strati si impilano sulla banda e i due effetti si moltiplicano.', fused: 'Una nuova banda: {x}', fusedCrystals: 'Ricevi {n} Cristalli.',
+    fusedFirst: 'Che cosa c’è di nuovo:', fusedNews: ['Con i Cristalli compri le Vene, in Colonna: miglioramenti che non perdi mai.', 'Gli acquisti automatici comprano da soli le prime fonti, anche quando sei via. Puoi spegnerli.', 'Una nuova fonte, il Conoide abissale, dopo il Ghiacciaio. Puoi anche comprare 100 unità alla volta.', 'Da ora ogni colonna ha i climi in un ordine nuovo. Li vedi tutti in anticipo.'], fusedSecond: 'Gli acquisti automatici ora coprono {n} fonti.',
+    bands: 'Bande', bandsHow: 'Quale banda ottieni', bandsText: 'Alla Metamorfosi la banda dipende dai sei strati.', bandPure: 'Almeno {n} strati di {x}', bandMixed: 'Ogni altra colonna', bandNow: 'La tua colonna ora', bandFrom: 'Produzione ×{n}', emptyBand: 'La prossima partita che seppellisci sarà il primo strato sopra la banda.',
+    crystals: 'Cristalli', crystalsHave: 'Ne hai {n}', veins: 'Vene', veinsNote: 'Miglioramenti che non perdi mai. Ognuna si compra una volta sola, con i Cristalli.', veinsOpen: 'Aperta', veinDone: 'Vena aperta', auto: 'Acquisti automatici', autoOn: 'Accesi', autoOff: 'Spenti', autoNote: 'Comprano le prime {n} fonti e le migliorie, poco alla volta: per ogni unità spendono al massimo il {p}% del sedimento che hai.', awayBought: 'Fonti comprate da sole',
+    goalStir: 'Smuovi l’acqua fino a {n} di sedimento, poi compra un Rigagnolo.', goalBuy: 'Prossimo passo: la tua prima fonte «{x}» ({n}).', locked: '«{x}» appare quando possiedi «{y}».', goalLocked: 'Prossimo passo: «{x}» appare quando possiedi «{y}».', goalBulk: 'Prossimo passo: acquisti ×10 e Max con {n} unità in tutto.', goalBury: 'Prossimo passo: seppellire la partita a {n} di sedimento prodotto.', goalNow: 'Questa partita può diventare roccia. Seppelliscila per ripartire più forte.',
+    away: 'Mentre eri via', awayTime: 'Tempo contato', awayGain: 'Sedimento guadagnato', go: 'Continua',
+    buried: 'Un nuovo strato: {x}', buriedGain: 'Tutta la produzione ora è ×{n} rispetto a prima.', buriedFirst: 'Le fonti ripartono da zero, ma ognuna produce molto di più. Hai anche sbloccato il Ghiacciaio e acquisti più grandi. In Colonna ora puoi scegliere a quale roccia puntare.', buriedSecond: 'Hai anche sbloccato il Piano delle rocce, in Colonna.', buriedFull: 'La colonna è piena: ora puoi fondere i sei strati in una banda.',
+    end: 'Tre bande: fine del prototipo', endText: 'Ora le tre bande si solleverebbero in una catena montuosa. Quella parte del gioco non esiste ancora. Grazie per aver giocato.', endTime: 'Tempo dall’inizio', endOnline: 'Tempo di gioco', keep: 'Continua a guardare',
+    save: 'Salva come testo', saveNote: 'Copia questo testo per conservare la partita o spostarla su un altro dispositivo.', copy: 'Copia', copied: 'Copiato', copyFail: 'Seleziona il testo e copialo a mano.', load: 'Carica questo testo', loadBad: 'Questo testo non è un salvataggio valido. La tua partita non è cambiata.', loaded: 'Partita caricata',
+    data: 'Note di prova', dataNote: 'L’elenco di cosa hai fatto e quando. Resta su questo dispositivo, a meno che tu non lo copi e lo mandi.', dataSend: 'L’elenco di cosa hai fatto e quando. Quando smetti di giocare, copialo e mandalo a chi ti ha invitato: serve a capire dove il gioco si inceppa. Il gioco non invia nulla da solo.', restart: 'Nuova partita', restartNote: 'La partita attuale viene cancellata per sempre.', restartYes: 'Cancella e ricomincia', cancel: 'Annulla', close: 'Chiudi', language: 'Lingua',
+    noStorage: 'Questo browser non lascia salvare il gioco. Prima di uscire copia il salvataggio come testo.', badSave: 'La partita salvata non si legge. Il suo testo è nel menu: puoi copiarlo prima di ricominciare.',
+    speed: 'Velocità di prova', speedNote: 'Serve solo per le prove. Il tempo a gioco chiuso conta sempre a velocità normale. Torna a ×1 quando riapri la pagina.', milestone: '{x}: produzione raddoppiata',
+    families: { sand: 'Sabbia', clay: 'Argilla', lime: 'Calcare' },
+    rocks: { sandstone: 'Arenaria', shale: 'Argillite', limestone: 'Roccia calcarea', conglomerate: 'Conglomerato', quartzite: 'Quarzite', slate: 'Ardesia', marble: 'Marmo', gneiss: 'Gneiss' },
+    bandEffects: { quartzite: 'Piene più forti', slate: 'Produzione ×1,25, piene più deboli', marble: 'Le fonti costano il 20% in meno, produzione ×1,1', gneiss: 'Tutte le combinazioni sono il 25% più forti' },
+    veinNames: { floodMemory: 'Memoria delle piene', wornChannels: 'Canali consumati', dowsing: 'Rabdomanzia', denseGrain: 'Grana fitta', deepTime: 'Tempo profondo', hardWater: 'Acqua dura', groundswell: 'Onda lunga', finerSilt: 'Limo più fine' }, veinEffects: { floodMemory: 'Piene più forti. Le migliorie delle piene restano anche quando riparti', wornChannels: 'Le fonti raddoppiano con il 5% di unità in meno', dowsing: 'Nella piena il 40% del sedimento in più va alla famiglia scelta, invece del 25%. Ambiente non riduce più la produzione', denseGrain: 'Gli strati guadagnano di più se produci oltre la soglia', deepTime: 'Gli acquisti automatici comprano prima le migliorie', hardWater: 'Le fonti costano l’80% in meno', groundswell: 'Tutta la produzione ×1,5', finerSilt: 'Gli effetti delle rocce sono il 25% più forti, e basta il 40% di una famiglia per decidere la roccia' },
+    rockEffects: { sandstone: 'Piene più forti, produzione ×1,15', shale: 'Produzione ×1,13, piene più deboli', limestone: 'Le fonti costano il 10% in meno, produzione ×1,12', conglomerate: 'Produzione ×1,2, nessuna combinazione' },
+    contacts: { trap: 'Giacimento: +0,5 Cristalli alla prossima Metamorfosi', spring: 'Linea di sorgente: produzione ×1,2', cavern: 'Caverna: le fonti raddoppiano con il 4% di unità in meno', thick: 'Banco spesso: gli effetti delle due rocce sono il 40% più forti' },
+    climates: { rainy: 'Piovoso', still: 'Fermo', warm: 'Caldo', stormy: 'Tempestoso', calm: 'Calmo' },
+    climateEffects: { rainy: 'la sabbia conta ×{n}', still: 'l’argilla conta ×{n}', warm: 'il calcare conta ×{n}', stormy: 'le piene si caricano in {a} s invece di {b}, ma durano il {c}% in meno', calm: 'le fonti costano il {d}% in meno, le piene sono più deboli del {e}%' },
+    gens: { rivulet: 'Rigagnolo', mudflat: 'Piana fangosa', shellBed: 'Banco di conchiglie', riverDelta: 'Delta fluviale', siltPlain: 'Piana di limo', coralReef: 'Barriera corallina', glacier: 'Ghiacciaio', abyssalFan: 'Conoide abissale' },
+    ups: { stir1: 'Pala più larga', stir2: 'Risacca', flood1: 'Letto più ripido', flood2: 'Piogge più lunghe', sandFamily: 'Canali intrecciati', clayFamily: 'Acqua lenta', limeFamily: 'Fondali caldi' },
+    effects: { stir: 'Parte fissa di ogni clic ×{n}', floodMult: 'Piene più forti', floodDuration: 'Le piene durano {n} s in più', family: 'Tutte le fonti di {x} ×{n}', deep: 'Tutte le fonti ×{n}', generator: '{x} ×{n}' },
+  },
+};
+
+return { STRINGS };
+})();
+
+// ---------- art.js ----------
+const $art = (() => {
+// Lithology symbols from geological maps: dots for sand, dashes for clay, bricks for lime, pebbles for conglomerate.
+const COLORS = { sand: '#f2c14b', clay: '#8fa68b', lime: '#7db8dc', mixed: '#dc9468', quartzite: '#e9d9a6', slate: '#6f8389', marble: '#e4e9ee', gneiss: '#c9a596' };
+const DARK = { sand: '#a5741a', clay: '#4c6450', lime: '#2f6c94', mixed: '#8c4a25', quartzite: '#a5741a', slate: '#33454b', marble: '#7f97ab', gneiss: '#6d3b2c' };
+const FAMILY = { sandstone: 'sand', shale: 'clay', limestone: 'lime', conglomerate: 'mixed' };
+const KIND = { ...FAMILY, quartzite: 'quartzite', slate: 'slate', marble: 'marble', gneiss: 'gneiss' }; // layers and bands
+const cache = {};
+
+function tile(kind, scale = 2) {
+  const key = kind + scale; if (cache[key]) return cache[key];
+  const c = document.createElement('canvas'); c.width = c.height = 32 * scale;
+  const x = c.getContext('2d'); x.scale(scale, scale);
+  x.fillStyle = COLORS[kind]; x.fillRect(0, 0, 32, 32);
+  x.fillStyle = x.strokeStyle = DARK[kind]; x.lineWidth = 1.2; x.lineCap = 'round';
+  if (kind === 'sand') for (const [a, b] of [[4, 5], [14, 3], [25, 7], [9, 13], [20, 14], [30, 17], [3, 22], [13, 23], [24, 25], [8, 30], [18, 31]]) { x.beginPath(); x.arc(a, b, 1.1, 0, 7); x.fill(); }
+  if (kind === 'clay') for (const [a, b, w] of [[2, 5, 10], [19, 5, 9], [10, 13, 12], [27, 13, 4], [0, 13, 4], [3, 21, 11], [20, 21, 8], [9, 29, 13]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(a + w, b); x.stroke(); }
+  if (kind === 'lime') { for (const b of [0.6, 16]) { x.beginPath(); x.moveTo(0, b); x.lineTo(32, b); x.stroke(); } for (const [a, b] of [[8, 0], [24, 16]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(a, b + 16); x.stroke(); } }
+  if (kind === 'mixed') for (const [a, b, r, s] of [[8, 8, 4.5, 3.2], [23, 6, 3, 2.4], [18, 18, 5, 3.6], [5, 23, 3.4, 2.6], [28, 26, 3, 3], [13, 29, 2, 1.6]]) { x.beginPath(); x.ellipse(a, b, r, s, 0.4, 0, 7); x.stroke(); }
+  // Metamorphic rocks: grains pressed together, thin cleavage, veins, folded stripes. Every pattern repeats at 32.
+  const wave = (b, a) => { x.beginPath(); for (let i = -1; i <= 33; i++) x.lineTo(i, b + a * Math.sin(i / 32 * 2 * Math.PI)); x.stroke(); };
+  if (kind === 'quartzite') { x.lineWidth = 0.9; for (const [a, b] of [[0, 0], [16, 0], [8, 8], [24, 8], [0, 16], [16, 16], [8, 24], [24, 24]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(a + 8, b + 3); x.lineTo(a + 6, b + 8); x.moveTo(a + 8, b + 3); x.lineTo(a + 16, b); x.stroke(); } }
+  if (kind === 'slate') { x.lineWidth = 1; for (const b of [3, 7, 11, 15, 19, 23, 27, 31]) wave(b, 0.7); }
+  if (kind === 'marble') { x.lineWidth = 1; wave(8, 5); wave(24, -4); x.lineWidth = 0.6; wave(12, 5); wave(20, -6); }
+  if (kind === 'gneiss') for (const [b, w] of [[4, 2.4], [12, 1], [20, 2.8], [28, 1.2]]) { x.lineWidth = w; wave(b, 2.6); }
+  return (cache[key] = c);
+}
+function installPatterns(root = document.documentElement) {
+  for (const k of Object.keys(COLORS)) root.style.setProperty(`--pat-${k}`, `url(${tile(k).toDataURL()})`);
+}
+
+const SURFACE = 16; // height of the waves, in pixels from the top of the scene
+// The water: sediment falls and settles in thin beds, in the real proportions of the moment.
+function createScene(canvas, still) {
+  const x = canvas.getContext('2d'); let w = 0; let h = 0; let dpr = 1;
+  const grains = []; let beds = []; let bedsKey = ''; let debt = 0; const patterns = {}; const rings = [];
+  const resize = () => {
+    dpr = Math.min(2, devicePixelRatio || 1); const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    w = r.width; h = r.height; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  };
+  const fill = (k) => { patterns[k] ??= x.createPattern(tile(k, 1), 'repeat'); return patterns[k]; };
+  const pick = (mix, r) => (r < mix.sand ? 'sand' : r < mix.sand + mix.clay ? 'clay' : 'lime');
+  let n = 7; const noise = () => { n = (n * 16807) % 2147483647; return n / 2147483647; }; // looks only, never rules
+  const splash = (px, py) => {
+    if (still) return;
+    rings.push({ x: px, y: py, a: 1 });
+    for (let i = 0; i < 9; i++) grains.push({ x: px + (noise() - 0.5) * 30, y: py + (noise() - 0.5) * 20, vx: (noise() - 0.5) * 90, vy: -30 - noise() * 60, k: i % 3 ? 'sand' : 'clay', s: 1.5 + noise() * 1.5 });
+  };
+  const draw = (dt, v) => {
+    if (!w) resize(); if (!w) return;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Water starts at the waves. Above them the canvas stays empty and shows the sky, the background of #water.
+    x.clearRect(0, 0, w, h);
+    const [height, speed] = { stormy: [4, 2.6], calm: [0.7, 0.6], still: [0.9, 0.7], rainy: [2.4, 1.6] }[v.climate] ?? [2, 1.2]; // the sea shows the climate
+    const wave = (i) => SURFACE + Math.sin(i / 38 + v.time * (v.flood ? 5 : speed)) * (v.flood ? 4 : height);
+    const surface = () => { x.beginPath(); for (let i = 0; i <= w + 8; i += 8) x.lineTo(i, wave(i)); };
+    surface(); x.lineTo(w + 8, h); x.lineTo(0, h); x.closePath(); x.fillStyle = v.flood ? '#6d6a45' : '#0c6470'; x.fill();
+    x.fillStyle = v.flood ? '#5a5637' : '#0a5460'; x.fillRect(0, h * 0.42, w, h);
+    x.strokeStyle = v.flood ? '#9b9465' : '#3d8d97'; x.lineWidth = 2; surface(); x.stroke();
+    // bedrock: the buried column, then the beds of this run
+    const rock = Math.min(h * 0.16, v.layers.length * 9); let y = h;
+    v.layers.forEach((l) => { const t = rock / v.layers.length; y -= t; x.fillStyle = fill(KIND[l]); x.fillRect(0, y, w, t + 0.5); x.fillStyle = '#0a2b30'; x.fillRect(0, y, w, 1); });
+    if (v.key !== bedsKey) { bedsKey = v.key; beds = []; }
+    const count = Math.round(v.progress * 34);
+    while (beds.length < count) beds.push(pick(beds.length + 3 < count ? v.shares : v.mix, noise()));
+    const bed = (h * 0.42) / 34;
+    for (const k of beds) { y -= bed; x.fillStyle = fill(k); x.fillRect(0, y, w, bed + 0.5); }
+    if (beds.length) { x.fillStyle = '#ffffff55'; x.fillRect(0, y, w, 1.5); }
+    if (!still && (v.climate === 'rainy' || v.climate === 'stormy')) { // rain over the water
+      x.strokeStyle = v.climate === 'stormy' ? '#ffffff88' : '#3d8d97'; x.lineWidth = 1; x.beginPath();
+      for (let i = 0; i < w / 14; i++) { const px = i * 14 + (i % 3) * 4; const py = (v.time * 60 + i * 7.3) % SURFACE; x.moveTo(px, py - 5); x.lineTo(px - (v.climate === 'stormy' ? 3 : 1), py); }
+      x.stroke();
+    }
+    if (!still) {
+      debt += dt * v.rain * (v.flood ? 2.5 : 1);
+      while (debt > 1 && grains.length < 220) { debt--; grains.push({ x: noise() * w, y: SURFACE + 6, vx: (v.flood ? 90 : 8) * (0.5 + noise()), vy: 20, k: pick(v.mix, noise()), s: 1.4 + noise() * 1.8 }); }
+      debt = Math.min(debt, 2);
+      for (let i = grains.length - 1; i >= 0; i--) {
+        const p = grains[i]; p.vy += (46 + p.s * 16 - p.vy) * Math.min(1, dt * 2); p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - Math.min(1, dt * 0.8);
+        if (p.y > y || p.x > w + 6) { grains.splice(i, 1); continue; }
+        x.fillStyle = COLORS[p.k]; x.beginPath(); x.arc(p.x, p.y, p.s, 0, 7); x.fill();
+      }
+      for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.a -= dt * 2.2; if (r.a <= 0) { rings.splice(i, 1); continue; } x.strokeStyle = `rgba(255,255,255,${r.a * 0.7})`; x.beginPath(); x.ellipse(r.x, r.y, (1 - r.a) * 46 + 4, (1 - r.a) * 20 + 2, 0, 0, 7); x.stroke(); }
+    }
+  };
+  return { draw, resize, splash, size: () => [w, h] };
+}
+
+return { COLORS, FAMILY, KIND, tile, installPatterns, createScene };
+})();
+
+// ---------- ui.js ----------
+const $ui = (() => {
+// Interface of the prototype. Reads the engine's state and sends actions to it; holds no rules.
+const { CONFIG, FAMILIES } = $config;
+const E = $economy;
+const P = $prestige;
+const G = $engine;
+const { STRINGS } = $strings;
+const { createScene, installPatterns, FAMILY, KIND } = $art;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const testing = !!$('speed'); // the page for players has no test speed bar (build.js)
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del: (k) => { try { localStorage.removeItem(k); } catch { /* nothing to delete */ } } };
+
+let lang = store.get('orogeny.lang') ?? ((navigator.language || 'en').startsWith('it') ? 'it' : 'en');
+let L = STRINGS[lang];
+const fill = (s, v = {}) => s.replace(/\{(\w)\}/g, (_, k) => v[k]);
+const genName = (g) => L.gens[g.id] ?? g.name;
+const veinName = (v) => L.veinNames[v.id] ?? v.name;
+
+// GDD 9.5: thousands separators below 1e6, with one decimal below 100; scientific notation above.
+const point = () => (lang === 'it' ? ',' : '.');
+function num(v) {
+  if (v >= 999999.5) { const e = Math.floor(Math.log10(v) + 1e-12); let m = (v / 10 ** e).toFixed(2); let p = e; if (m === '10.00') { m = '1.00'; p++; } return `${m.replace('.', point())}e${p}`; }
+  if (v >= 99.95) return Math.floor(v + 1e-6).toLocaleString(lang === 'it' ? 'it-IT' : 'en-US', { useGrouping: 'always' });
+  return (Math.floor(v * 10 + 1e-6) / 10).toString().replace('.', point());
+}
+const price = (v) => (v >= 999999.5 ? num(v) : Math.ceil(v - 1e-6).toLocaleString(lang === 'it' ? 'it-IT' : 'en-US', { useGrouping: 'always' }));
+const mult = (v) => (v < 100 ? v.toFixed(2).replace(/\.?0+$/, '').replace('.', point()) : num(v));
+const duration = (s) => { const d = Math.floor(s / 86400); const h = Math.floor(s / 3600) % 24; const m = Math.floor(s / 60) % 60; return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : m ? `${m} min` : `${Math.round(s)} s`; };
+
+// ---------- start ----------
+let engine; let unreadable = null; let away = null; let canSave = true; let speed = 1; let size = 1; let tab = 'layer';
+const saved = store.get(G.SAVE_KEY);
+if (saved) { try { engine = G.fromSave(saved); away = G.advance(engine); } catch { unreadable = saved; } }
+engine ??= G.createEngine();
+const save = () => { if (!unreadable) canSave = store.set(G.SAVE_KEY, G.toSave(engine)); }; // never overwrites a save that could not be read
+const state = () => engine.g;
+
+installPatterns();
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scene = createScene($('scene'), still);
+new ResizeObserver(scene.resize).observe($('scene'));
+new ResizeObserver(([e]) => document.documentElement.style.setProperty('--head', `${e.target.offsetHeight}px`)).observe(document.querySelector('header')); // the tabs stick right below it
+
+let toastTimer; const toast = (s) => { $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600); };
+const html = (el, s) => { if (el.dataset.h !== s) { el.dataset.h = s; el.innerHTML = s; return true; } return false; };
+const text = (el, s) => { if (el && el.textContent !== s) el.textContent = s; };
+const swatch = (kind) => `<span class="swatch" style="background-image:var(--pat-${kind})"></span>`;
+
+// ---------- what to do next ----------
+function goal(g) {
+  const { run } = g; const gens = CONFIG.generators;
+  if (G.finished(g)) return L.goalEnd;
+  if (G.columnFull(g)) return L.goalFuse;
+  if (!g.meta.veins.length && G.veinReady(g)) return fill(L.goalVein, { n: num(g.meta.crystals) });
+  if (G.burialPreview(g).ready) return L.goalNow;
+  if (!run.owned.some(Boolean)) return fill(L.goalStir, { n: price(E.unitCost(CONFIG, run, 0)) });
+  const i = run.owned.findIndex((n, k) => !n && k < run.mods.maxGenerator);
+  if (!g.meta.bulk && i > 3) return fill(L.goalBulk, { n: CONFIG.bulk.totalUnits });
+  if (i > 0 && !G.generatorVisible(g, i)) return fill(L.goalLocked, { x: genName(gens[i]), y: genName(gens[i - 1]) });
+  if (i >= 0) return fill(L.goalBuy, { x: genName(gens[i]), n: price(E.unitCost(CONFIG, run, i)) });
+  return fill(L.goalBury, { n: num(P.burialThreshold(CONFIG, g.meta)) });
+}
+
+// ---------- left: buying ----------
+const milestone = (run, i) => CONFIG.milestones.at.map((a) => Math.ceil(a * run.mods.milestones - 1e-9)).find((a) => a > run.owned[i]);
+function effectOf(u) {
+  if (u.type === 'generator') return fill(L.effects.generator, { x: genName(CONFIG.generators[u.gen]), n: u.mult });
+  if (u.type === 'deep') return fill(L.effects.deep, { n: mult(u.mult) });
+  if (u.type === 'family') return fill(L.effects.family, { x: L.families[u.family].toLowerCase(), n: mult(u.mult) });
+  return fill(L.effects[u.kind], { n: u.mult ?? u.add });
+}
+// Each source has one numbered series: its own three upgrades first, then the deep ones.
+const steps = CONFIG.generatorUpgrades.length;
+const rank = (u) => (u.type === 'deep' ? steps + 1 + CONFIG.deepUpgrades.at.indexOf(u.owned) : +u.id.at(-1));
+const roman = (n) => [[40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+const upName = (u) => (u.type === 'generator' || u.type === 'deep' ? `${genName(CONFIG.generators[u.gen])} ${roman(rank(u))}` : L.ups[u.id] ?? u.name);
+const needs = (u) => u.needs.map((i) => `${u.owned} ${genName(CONFIG.generators[i])}`).join(' + ');
+
+function drawBuy(g) {
+  const { run } = g; const list = G.sizes(g); if (!list.includes(size)) size = 1;
+  html($('sizes'), list.length > 1 ? list.map((s) => `<button type="button" data-size="${s}" aria-pressed="${s === size}">${s === 'max' ? L.max : `×${s}`}</button>`).join('') : '');
+  html($('auto'), g.meta.metamorphoses ? `<div class="line"><b>${L.auto}</b><div class="seg" role="group" aria-label="${L.auto}">${[[1, L.autoOn], [0, L.autoOff]].map(([v, t]) => `<button type="button" data-auto="${v}" aria-pressed="${!!v === !!g.meta.autoBuy}">${t}</button>`).join('')}</div></div>${g.meta.autoBuy ? `<p class="soft">${fill(L.autoNote, { n: run.mods.autoGens, p: Math.round(100 * CONFIG.prestige.auto.share) })}</p>` : ''}` : '');
+  const seen = CONFIG.generators.map((x, i) => i).filter((i) => G.generatorVisible(g, i));
+  const next = seen.length < run.mods.maxGenerator ? seen.length : null;
+  html($('gens'), seen.map((i) => { const x = CONFIG.generators[i]; return `<button type="button" class="gen" data-gen="${i}">${swatch(x.family)}<span><b>${esc(genName(x))}</b> <span class="own"></span><span class="info"></span><span class="info at"></span></span><span class="price"><span></span><small></small></span></button>`; }).join('')
+    + (next === null ? '' : `<p class="locked">${esc(fill(L.locked, { x: genName(CONFIG.generators[next]), y: genName(CONFIG.generators[next - 1]) }))}</p>`));
+  const env = E.envMult(CONFIG, run);
+  for (const el of $('gens').querySelectorAll('.gen')) {
+    const i = +el.dataset.gen; const o = G.offer(g, i, size); const x = CONFIG.generators[i];
+    el.classList.toggle('can', o.can); el.setAttribute('aria-disabled', !o.can);
+    text(el.querySelector('.own'), String(run.owned[i] || ''));
+    text(el.querySelector('.info'), `${L.families[x.family]}, ${num(x.prod * E.generatorMult(CONFIG, run, i) * env)}${L.perSecond} ${L.each}`); text(el.querySelector('.at'), `${L.next} ${milestone(run, i)}`);
+    text(el.querySelector('.price span'), price(o.cost)); text(el.querySelector('.price small'), `+${o.k}`);
+  }
+  const all = E.upgradeList(CONFIG); const open = [...E.openUpgrades(CONFIG, run)].sort((a, b) => a.cost - b.cost);
+  const n = G.affordableUpgrades(g).length; const every = $('up-all'); every.hidden = !open.length; every.classList.toggle('go', n > 0); every.setAttribute('aria-disabled', !n); text(every, n ? `${L.buyAll} (${n})` : L.buyAll); // one lasting button: a redraw would lose the press
+  const soon = all.filter((u) => !run.upgrades.includes(u.id) && !E.upgradeUnlocked(run, u) && u.needs.every((i) => G.generatorVisible(g, i))).sort((a, b) => a.cost - b.cost)[0];
+  html($('ups'), open.map((u) => `<button type="button" class="up" data-up="${u.id}"><span><b>${esc(upName(u))}</b><span class="info">${esc(effectOf(u))}</span></span><span class="price">${price(u.cost)}</span></button>`).join('')
+    + (soon ? `<p class="locked">${L.noUpgrade}: ${esc(effectOf(soon))}. ${L.needs} ${esc(needs(soon))}.</p>` : ''));
+  for (const el of $('ups').querySelectorAll('.up')) { const can = open.find((u) => u.id === el.dataset.up).cost <= run.sediment; el.classList.toggle('can', can); el.setAttribute('aria-disabled', !can); }
+}
+
+// ---------- centre: the layer ----------
+const dominance = (run) => Math.round(100 * (run.mods.dominance ?? CONFIG.layer.dominance)); // the Vein Finer Silt lowers it
+const share = (run, p) => Math.min(1, run.runTotal / p.threshold); // real progress towards Burial
+const percent = (x) => (100 * x < 10 ? num(100 * x) : String(Math.min(99, Math.floor(100 * x)))); // 100 only when the button lights up
+const made = (run, p) => fill(L.made, { a: num(run.runTotal), b: num(p.threshold), p: percent(share(run, p)) });
+const floodTitle = (run) => fill(L.floodTitle, { n: mult(E.floodMult(CONFIG, run)), s: mult(E.floodDuration(CONFIG, run)) });
+const floodChoice = (run, ready) => `<div class="fams">${FAMILIES.map((f) => `<button type="button" data-flood="${f}" ${ready ? '' : 'disabled'}>${swatch(f)}${L.more[f]}</button>`).join('')}</div><p class="soft" style="margin-top:8px">${fill(L.floodNote, { p: mult(100 * Math.min(1, CONFIG.flood.steer * run.mods.steer)) })}</p>`;
+function drawLayer(g) {
+  const { run } = g; const p = G.burialPreview(g); const sh = E.shares(CONFIG, run); const kind = FAMILY[p.rock]; const over = G.finished(g); const fusion = G.columnFull(g) && !over; const full = fusion || over; const DOMINANCE = dominance(run); const fillTime = E.floodFill(CONFIG, run);
+  const lead = FAMILIES.reduce((a, f) => (sh[f] > sh[a] ? f : a)); const on = run.floodLeft > 0;
+  const known = run.runTotal > 0 && (run.owned[1] > 0 || g.meta.burials > 0); // the preview appears with the first Mudflat
+  html($('preview'), known ? `<div class="result"><span class="swatch" style="background-image:var(--pat-${kind})"></span><div><span class="soft">${L.becomes}</span><b>${L.rocks[p.rock]}</b><span class="soft">${L.rockEffects[p.rock]}</span></div></div><div class="shares">${FAMILIES.map((f) => `<div class="share"><span>${L.families[f]}</span><div class="bar"><i data-f="${f}" style="background-image:var(--pat-${f})"></i></div><span data-p="${f}"></span></div>`).join('')}</div><p class="soft">${p.rock === 'conglomerate' ? fill(L.noRock, { p: DOMINANCE, x: L.rocks[p.rock] }) : fill(L.oneRock, { p: DOMINANCE, x: L.families[lead] })}</p>${button('rocks', L.compare)}` : `<p class="soft">${L.layerSoon}</p>`);
+  $('preview').style.setProperty('--dom', `${DOMINANCE}%`);
+  if (known) for (const f of FAMILIES) { $('preview').querySelector(`[data-f=${f}]`).style.width = `${100 * sh[f]}%`; text($('preview').querySelector(`[data-p=${f}]`), `${Math.floor(100 * sh[f] + 1e-6)}%`); $('preview').querySelector(`[data-f=${f}]`).closest('.share').classList.toggle('on', on && run.floodFamily === f); }
+  // flood
+  const ready = E.floodReady(CONFIG, run); const unlocked = E.floodUnlocked(CONFIG, run);
+  const has = unlocked || g.meta.burials > 0;
+  html($('flood'), !has ? '' : `<h2 style="margin-bottom:4px">${floodTitle(run)}</h2><p class="soft say"></p><div class="gauge"><i></i></div>${floodChoice(run, ready)}`);
+  $('flood').hidden = !has;
+  if (has) {
+    const total = E.floodDuration(CONFIG, run);
+    text($('flood').querySelector('.say'), !unlocked ? L.floodLocked : on ? `${L.floodOn}: ${Math.ceil(run.floodLeft)} s. ${L.more[run.floodFamily]}.` : ready ? L.floodReady : `${L.floodFill}: ${Math.ceil(fillTime - run.gauge)} s`);
+    $('flood').querySelector('.gauge i').style.width = `${on ? 100 * run.floodLeft / total : 100 * run.gauge / fillTime}%`;
+  }
+  // burial
+  const can = p.ready && !full;
+  html($('burial'), over ? `<p><b>${L.goalEnd}</b></p>` : fusion ? `<button type="button" class="main ready" id="bury">${L.fuse}</button><p class="soft">${L.fuseWhat}</p>` : `<button type="button" class="main ${can ? 'ready' : ''}" id="bury">${can ? `${L.bury}: ×${mult(p.gain)}` : L.buryShort}</button>${can ? '' : '<div class="gauge"><i></i></div>'}<p class="soft">${can ? L.lost : '<span></span>'}${p.contact && can ? ` ${L.newContact}, ${L.contacts[p.contact]}.` : ''}</p>`);
+  if (!can && !full) { text($('burial').querySelector('.soft span'), made(run, p)); $('burial').querySelector('.gauge i').style.width = `${100 * share(run, p)}%`; }
+  // phone dock
+  const d = $('dock-flood'); d.disabled = !ready; d.classList.toggle('ready', ready); text(d, !unlocked ? L.flood : on ? `${L.flood} ${Math.ceil(run.floodLeft)} s` : ready ? L.flood : `${L.flood} ${Math.ceil(fillTime - run.gauge)} s`); d.hidden = !has;
+  const b = $('dock-bury'); b.hidden = over; b.classList.toggle('ready', can || fusion); html(b, fusion ? L.fuseShort : can ? L.bury : `${L.buryShort}<small>${percent(share(run, p))}%</small>`);
+  text($('dock-stir'), L.stir);
+}
+// How far the drawn beds have risen. Logarithmic, for the picture only: numbers on screen use share().
+const progress = (g) => Math.min(1, Math.log1p(g.run.runTotal) / Math.log1p(P.burialThreshold(CONFIG, g.meta)));
+
+// ---------- right: the column ----------
+const less = (v) => Math.round(100 * (1 - v));
+const climateEffect = (c) => { const { weight, stormy, calm } = CONFIG.prestige.climate; return fill(L.climateEffects[c], { n: mult(weight), a: Math.round(CONFIG.flood.fill * stormy.fill), b: CONFIG.flood.fill, c: less(stormy.duration), d: less(calm.cost), e: less(calm.flood) }); };
+const bandText = (b) => `${L.bandEffects[b]}`;
+const seamOf = (q) => (!q ? null : q.trap ? 'trap' : q.spring ? 'spring' : q.cavern ? 'cavern' : q.thick[0] ? 'thick' : null);
+function drawColumn(g) {
+  const { meta, run } = g; const { layers } = meta;
+  const c = P.climateOf(CONFIG, meta); const over = G.finished(g); const full = G.columnFull(g);
+  if (meta.burials && !over) {
+    const kind = meta.plan === null ? 'off' : meta.plan === 'climate' ? 'climate' : 'own';
+    const rocks = Object.keys(FAMILY).filter((r) => r !== 'conglomerate');
+    const f0 = run.environment; const cut = less(run.mods.environmentPrice);
+    const pick = (r, i) => `<select data-slot="${i}" id="slot${i}" aria-label="${L.position} ${i + 1}"><option value="">${L.none}</option>${rocks.map((x) => `<option value="${x}" ${x === r ? 'selected' : ''}>${L.rocks[x]}</option>`).join('')}</select>`;
+    const rows = G.forecast(g).map((x, i) => `<li class="${i === layers.length ? 'here' : ''}"><span>${i + 1}</span><span>${x ? L.climates[x] : L.noClimate}${i === layers.length ? ` <span class="now">${L.now}</span>` : ''}</span><span>${i < layers.length ? L.rocks[layers[i].rock] : kind === 'own' ? pick(meta.plan[i], i) : ''}</span></li>`).join('');
+    const showPlan = meta.burials > 1 || meta.plan !== null; // one new control at a time
+    html($('weather'), `<div><h3>${L.environmentAsk}</h3><div class="fams four">${[null, ...FAMILIES].map((f) => `<button type="button" data-env="${f ?? ''}" aria-pressed="${f0 === f}">${f ? L.families[f] : L.none}</button>`).join('')}</div>
+      <p class="soft" style="margin-top:8px">${f0 ? fill(cut ? L.environmentOn : L.environmentFree, { x: L.families[f0], r: L.rocks[Object.keys(FAMILY).find((r) => FAMILY[r] === f0)], p: cut }) : L.environmentOff}</p>
+      <p class="soft" style="margin-top:8px"><b>${L.climate}: ${L.climates[c]}</b>, ${climateEffect(c)}.</p><div class="acts" style="margin-top:10px">${button('how', L.how)}</div></div>
+      ${full ? '' : `<div><h3>${L.forecast}</h3><ol class="cast">${rows}</ol></div>`}
+      ${showPlan ? `<div><h3><label for="plan">${L.plan}</label></h3><select id="plan">${['off', 'climate', 'own'].map((k) => `<option value="${k}" ${k === kind ? 'selected' : ''}>${{ off: L.planOff, climate: L.planClimate, own: L.planOwn }[k]}</option>`).join('')}</select>
+      <p class="soft" style="margin-top:6px">${L.planNote}</p></div>` : ''}`);
+  } else html($('weather'), '');
+  const p = G.burialPreview(g); const k = P.contacts(layers); const out = [];
+  const body = (kind) => `<div class="body" style="background-image:var(--pat-${kind})"></div>`;
+  if (!full && !over && layers.length) out.push(`<div class="rock forming"><div class="body"></div><span class="soft">${L.layer}${run.runTotal > 0 ? `: ${L.rocks[p.rock]}` : ''}</span></div>`);
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const l = layers[i];
+    const q = i > 0 ? P.contacts([layers[i - 1], l]) : null; // the seam with the layer below
+    const seam = seamOf(q);
+    out.push(`<div class="rock ${seam ? 'seam' : ''}">${body(FAMILY[l.rock])}<div><b>${L.rocks[l.rock]}</b><span class="soft">${fill(L.layerFrom, { n: mult(l.mult) })}</span><span class="soft">${L.rockEffects[l.rock]}</span>${seam ? `<span class="contact">${L.contacts[seam]}</span>` : ''}</div></div>`);
+  }
+  for (const b of [...meta.bands].reverse()) out.push(`<div class="rock band">${body(b.type)}<div><b>${L.rocks[b.type]}</b><span class="soft">${fill(L.bandFrom, { n: mult(b.mult) })}</span><span class="soft">${bandText(b.type)}</span></div></div>`);
+  html($('layers'), out.length ? `${layers.length || over ? '' : `<p class="soft" style="margin-bottom:12px">${L.emptyBand}</p>`}${out.join('')}<p class="total">${L.total}: ×${mult(run.mods.global)}</p><div class="acts" style="margin-top:10px">${button('seams', L.seams)}${layers.length > 3 || meta.metamorphoses ? ` ${button('bands', L.bandsHow)}` : ''}</div>` : `<p class="soft">${L.empty}</p>`);
+  const list = [...CONFIG.prestige.veins].sort((a, b) => meta.veins.includes(a.id) - meta.veins.includes(b.id) || a.cost - b.cost);
+  html($('veins'), !meta.metamorphoses ? '' : `<div class="line"><h2>${L.veins}</h2><b>${L.crystals}: ${num(meta.crystals)}</b></div><p class="soft" style="margin-bottom:10px">${L.veinsNote}</p>${list.map((v) => { const own = meta.veins.includes(v.id); const can = !own && v.cost <= meta.crystals; const inner = `<span><b>${esc(veinName(v))}</b><span class="info">${L.veinEffects[v.id]}</span></span>`; return own ? `<div class="up own">${inner}<span class="price">${L.veinsOpen}</span></div>` : `<button type="button" class="up ${can ? 'can' : ''}" data-vein="${v.id}" aria-disabled="${!can}">${inner}<span class="price">${v.cost}<small>${L.crystals}</small></span></button>`; }).join('')}`);
+  document.querySelector('[data-tab=column]')?.classList.toggle('new', G.veinReady(g));
+  return k;
+}
+
+// ---------- fixed text ----------
+function labels() {
+  L = STRINGS[lang]; document.documentElement.lang = lang;
+  text($('menu'), L.menu); text($('unit'), L.sediment); text($('h-buy'), L.generators); text($('h-ups'), L.upgrades); text($('h-layer'), L.layer); text($('h-column'), L.column);
+  $('sizes').setAttribute('aria-label', L.amount); text($('stir').querySelector('b'), L.stir);
+  html($('tabs'), ['buy', 'layer', 'column'].map((t) => `<button type="button" role="tab" data-tab="${t}" aria-selected="${t === tab}">${{ buy: L.tabBuy, layer: L.tabLayer, column: L.tabColumn }[t]}</button>`).join(''));
+  for (const id of ['buy', 'layer', 'column']) $(id).classList.toggle('on', id === tab);
+}
+
+// ---------- dialogs ----------
+const dialog = $('dialog');
+dialog.tabIndex = -1;
+const show = (s) => { dialog.innerHTML = s; if (!dialog.open) dialog.showModal(); dialog.focus(); dialog.scrollTop = 0; }; // starts at the top, with no button already chosen
+const button = (act, label, cls = '') => `<button type="button" data-act="${act}" class="${cls}">${label}</button>`;
+const showAway = (a) => show(`<h2>${L.away}</h2><dl><dt>${L.awayTime}</dt><dd>${duration(a.counted)}</dd><dt>${L.awayGain}</dt><dd>${num(a.gained)}</dd>${a.bought > 0 ? `<dt>${L.awayBought}</dt><dd>${a.bought}</dd>` : ''}</dl><div class="acts">${button('close', L.go, 'go')}</div>`);
+function showBuried(l) {
+  const first = state().meta.burials === 1;
+  show(`<div class="body" style="background-image:var(--pat-${FAMILY[l.rock]})"></div><h2>${fill(L.buried, { x: L.rocks[l.rock] })}</h2><p>${fill(L.buriedGain, { n: mult(l.gain) })}${first ? ` ${L.buriedFirst}` : ''}${state().meta.burials === 2 ? ` ${L.buriedSecond}` : ''}${l.contact ? ` ${L.newContact}, ${L.contacts[l.contact]}.` : ''}${G.columnFull(state()) ? ` ${L.buriedFull}` : ''}</p><div class="acts">${button('close', L.go, 'go')}</div>`);
+}
+const rockBody = (kind) => `<div class="body" style="background-image:var(--pat-${kind})"></div>`;
+function askFuse() {
+  const p = G.fusionPreview(state()); if (!p) return;
+  show(`${rockBody(p.type)}<h2>${L.fuseAsk}</h2><p>${L.fuseWhat} ${fill(L.fused, { x: L.rocks[p.type] })}. ${bandText(p.type)}.</p><dl><dt>${L.fuseColumn}</dt><dd>×${mult(p.column)}</dd><dt>${L.fuseBand}</dt><dd>×${mult(p.band)}</dd><dt>${L.fuseCrystals}</dt><dd>+${p.crystals}</dd></dl>${p.band < p.column ? `<p>${L.fuseLess}</p>` : ''}<p style="margin-top:12px">${L.fuseLost} ${L.confirmLast}</p><div class="acts">${button('fuse-yes', L.fuseShort, 'danger')}${button('close', L.confirmNo)}</div>`);
+}
+function showFused(p) {
+  const n = state().meta.metamorphoses; const end = engine.ended ? `<h3>${L.end}</h3><p>${L.endText}</p><dl><dt>${L.endTime}</dt><dd>${duration((Date.now() - engine.startedAt) / 1000)}</dd><dt>${L.endOnline}</dt><dd>${duration(engine.online)}</dd></dl>` : '';
+  show(`${rockBody(p.type)}<h2>${fill(L.fused, { x: L.rocks[p.type] })}</h2><p>${bandText(p.type)}. ${fill(L.fusedCrystals, { n: p.crystals })}</p>${n === 1 ? `<h3>${L.fusedFirst}</h3><ul class="cycle">${L.fusedNews.map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}${n === 2 ? `<p>${fill(L.fusedSecond, { n: state().run.mods.autoGens || CONFIG.prestige.auto.gens[2] })}</p>` : ''}${end}<div class="acts">${button('close', engine.ended ? L.keep : L.go, 'go')}${engine.ended ? button('menu', L.data) : ''}</div>`);
+}
+function showBands() {
+  const { layers } = state().meta; const now = G.columnFull(state()) ? P.bandTypeOf(CONFIG, layers) : null; const pure = CONFIG.prestige.band.pure;
+  show(`<h2>${L.bandsHow}</h2><p>${L.bandsText}</p><div class="rocks">${[['quartzite', 'sandstone'], ['slate', 'shale'], ['marble', 'limestone'], ['gneiss']].map(([b, r]) => `<div>${swatch(b)}<div><b>${L.rocks[b]}</b>${b === now ? ` <span class="now">${L.bandNow}</span>` : ''}<span class="soft">${r ? fill(L.bandPure, { n: pure, x: L.rocks[r] }) : L.bandMixed}</span><span>${bandText(b)}</span></div></div>`).join('')}</div><div class="acts">${button('close', L.close, 'go')}</div>`);
+}
+// Where the value of a click comes from, step by step.
+function showWhy() {
+  const g = state(); const { run } = g; const c = G.clickParts(g); const all = E.upgradeList(CONFIG).filter((u) => u.kind === 'stir');
+  const row = (a, b, cls = '') => `<dt class="${cls}">${a}</dt><dd class="${cls}">${b}</dd>`;
+  const rest = all.filter((u) => !run.upgrades.includes(u.id) && u.needs.every((i) => G.generatorVisible(g, i)));
+  show(`<h2>${fill(L.whyTitle, { n: num(c.total) })}</h2><dl>${row(L.whyBase, num(CONFIG.stir.base))}${all.filter((u) => run.upgrades.includes(u.id)).map((u) => row(esc(upName(u)), `×${mult(u.mult)}`)).join('')}${g.meta.layers.length || g.meta.bands.length ? row(L.whyColumn, `×${mult(run.mods.global)}`) : ''}${row(L.whyFixed, num(c.fixed), 'sum')}${row(fill(L.whySources, { p: mult(100 * CONFIG.stir.prodShare), n: num(E.baseline(CONFIG, run)) }), `+${num(c.share)}`)}${row(L.whyTotal, num(c.total), 'sum')}</dl>
+    <p>${L.whyText} ${fill(L.holdRate, { n: CONFIG.stir.holdRate })}${rest.length ? ` ${fill(L.whyMore, { x: rest.map((u) => `${esc(upName(u))} (×${mult(u.mult)})`).join(', ') })}` : ''}</p><div class="acts">${button('close', L.close, 'go')}</div>`);
+}
+function showRocks() {
+  const now = E.rockOf(CONFIG, state().run); const DOMINANCE = dominance(state().run);
+  show(`<h2>${L.compare}</h2><div class="rocks">${['conglomerate', ...Object.keys(FAMILY).filter((r) => r !== 'conglomerate')].map((r) => `<div>${swatch(FAMILY[r])}<div><b>${L.rocks[r]}</b>${r === now ? ` <span class="now">${L.compareNow}</span>` : ''}<span class="soft">${r === 'conglomerate' ? fill(L.compareNone, { p: DOMINANCE }) : fill(L.compareFrom, { x: L.families[FAMILY[r]], p: DOMINANCE })}</span><span>${L.rockEffects[r]}</span></div></div>`).join('')}</div><p>${L.compareText}</p><div class="acts">${button('close', L.close, 'go')}</div>`);
+}
+const gainRows = (p) => `<dl><dt>${L.fromSediment}</dt><dd>×${mult(p.mult)}</dd><dt>${p.contact === 'spring' || p.contact === 'thick' ? L.fromContact : fill(L.fromRock, { x: L.rocks[p.rock] })}</dt><dd>×${mult(p.gain / p.mult)}</dd><dt class="sum">${L.gainAll}</dt><dd class="sum">×${mult(p.gain)}</dd></dl>`;
+let asked = null; // the rock named in the open question
+function askBury() {
+  const p = G.burialPreview(state()); asked = p.rock;
+  show(`<div class="body" style="background-image:var(--pat-${FAMILY[p.rock]})"></div><h2>${L.confirm}</h2><p>${fill(L.buried, { x: L.rocks[p.rock] })}. ${L.rockEffects[p.rock]}.${p.contact ? ` ${L.newContact}, ${L.contacts[p.contact]}.` : ''}</p>${gainRows(p)}<p class="soft">${fill(L.gainWhy, { n: mult(CONFIG.prestige.compaction.mult) })}</p><p style="margin-top:12px">${L.lost} ${L.confirmLast}</p><div class="acts">${button('bury-yes', L.confirmYes, 'danger')}${button('close', L.confirmNo)}</div>`);
+}
+const SEAMS = [['spring', 'limestone', 'shale'], ['cavern', 'sandstone', 'limestone'], ['thick'], ['trap', 'shale', 'sandstone']]; // contact, upper rock, lower rock
+function showSeams() {
+  const top = state().meta.layers.at(-1)?.rock;
+  show(`<h2>${L.seams}</h2><p>${L.seamsText}</p><div class="rocks">${SEAMS.map(([k, up, lo]) => `<div>${up ? `<span class="pair">${swatch(FAMILY[up])}${swatch(FAMILY[lo])}</span>` : `<span class="pair">${swatch(FAMILY[top] && top !== 'conglomerate' ? FAMILY[top] : 'sand').repeat(2)}</span>`}<div><b>${up ? fill(L.seamsPair, { a: L.rocks[up], b: L.rocks[lo] }) : L.seamsSame}</b>${(lo ? top === lo : top && top !== 'conglomerate') ? ` <span class="now">${L.seamsNow}</span>` : ''}<span>${L.contacts[k]}</span></div></div>`).join('')}</div><p class="soft">${L.seamsNone}</p><div class="acts">${button('close', L.close, 'go')}</div>`);
+}
+function showHow() {
+  const { climate, environment } = CONFIG.prestige; const { run } = state(); const DOMINANCE = dominance(run); const now = P.climateOf(CONFIG, state().meta); const alone = (w) => `${Math.floor(100 * w / (w + 2))}%`;
+  show(`<h2>${L.howTitle}</h2><h3>${L.environment}</h3><p>${fill(run.mods.environmentPrice < 1 ? L.howEnv : L.howEnvFree, { w: environment.weight, p: less(run.mods.environmentPrice) })}${state().meta.plan === null ? ` ${L.howReset}` : ''}</p>
+    <h3>${L.climate}</h3><p>${L.howClimate}</p><ul class="cycle">${climate.cycle.map((c) => `<li><b>${L.climates[c]}</b>, ${climateEffect(c)}${c === now ? ` <span class="now">${L.howNow}</span>` : ''}</li>`).join('')}</ul>
+    <h3>${L.howBoth}</h3><p>${fill(L.howShare, { p: DOMINANCE })}</p><dl><dt>${L.howNone}</dt><dd>${alone(1)}</dd><dt>${L.howOnlyClimate}</dt><dd>${alone(climate.weight)}</dd><dt>${L.howOnlyEnv}</dt><dd>${alone(environment.weight)}</dd><dt>${L.howAll}</dt><dd>${alone(environment.weight * climate.weight)}</dd></dl><p class="soft">${L.howFlood}</p><div class="acts">${button('close', L.close, 'go')}</div>`);
+}
+const notes = () => JSON.stringify({ version: 1, started: new Date(engine.startedAt).toISOString(), onlineSeconds: Math.round(engine.online), language: lang, touch: matchMedia('(pointer: coarse)').matches, layers: state().meta.layers.map((l) => l.rock), bands: state().meta.bands.map((b) => b.type), crystals: state().meta.crystals, veins: state().meta.veins, climates: G.forecast(state()), log: engine.log });
+function showMenu(message = '') {
+  show(`<h2>${L.menu}</h2>${message ? `<p><b>${message}</b></p>` : ''}<h3>${L.language}</h3><div class="seg" style="width:max-content">${[['it', 'Italiano'], ['en', 'English']].map(([k, n]) => `<button type="button" data-lang="${k}" aria-pressed="${k === lang}">${n}</button>`).join('')}</div>
+    <h3>${L.why}</h3><p class="soft">${fill(L.whyNote, { n: num(G.clickParts(state()).total) })}</p><div class="acts" style="margin-top:8px">${button('why', L.whyOpen)}</div>
+    <h3><label for="save-text">${L.save}</label></h3><p class="soft">${L.saveNote}</p><textarea id="save-text" spellcheck="false"></textarea><div class="acts" style="margin-top:8px">${button('copy-save', L.copy)}${button('load', L.load)}</div>
+    <h3><label for="notes">${L.data}</label></h3><p class="soft">${testing ? L.dataNote : L.dataSend}</p><textarea id="notes" readonly></textarea><div class="acts" style="margin-top:8px">${button('copy-notes', L.copy)}</div>
+    ${testing ? `<h3>${L.speed}</h3><p class="soft">${L.speedNote}</p><div class="seg" style="width:max-content;margin-top:8px">${speedButtons()}</div>` : ''}
+    <h3>${L.restart}</h3><p class="soft">${L.restartNote}</p><div class="acts" style="margin-top:8px">${button('restart', L.restart)}</div><div class="acts">${button('close', L.close, 'go')}</div>`);
+  $('save-text').value = unreadable ?? G.toSave(engine); $('notes').value = notes();
+}
+async function copy(id) { const el = $(id); el.select(); try { await navigator.clipboard.writeText(el.value); toast(L.copied); } catch { toast(L.copyFail); } }
+const acts = {
+  'up-all': () => G.upgradeAll(engine),
+  why: showWhy, rocks: showRocks, how: showHow, seams: showSeams, bands: showBands,
+  'fuse-yes': () => { const p = G.fuse(engine); if (p) { save(); showFused(p); scrollTo(0, 0); } },
+  'bury-yes': () => (G.burialPreview(state()).rock === asked ? buried() : askBury()), // a flood may have changed the rock meanwhile: ask again
+  close: () => dialog.close(), menu: () => showMenu(), 'copy-save': () => copy('save-text'), 'copy-notes': () => copy('notes'),
+  load: () => { try { const e = G.fromSave($('save-text').value.trim()); const a = G.advance(e); engine = e; unreadable = null; setSpeed(1); save(); dialog.close(); a ? showAway(a) : toast(L.loaded); } catch { toast(L.loadBad); } },
+  restart: () => show(`<h2>${L.restart}</h2><p>${L.restartNote}</p><div class="acts">${button('restart-yes', L.restartYes, 'danger')}${button('close', L.cancel)}</div>`),
+  'restart-yes': () => { store.del(G.SAVE_KEY); unreadable = null; engine = G.createEngine(); size = 1; setSpeed(1); save(); dialog.close(); },
+};
+
+// ---------- test speed: for development only, never saved, always written in the notes ----------
+const speedButtons = () => [1, 10, 60].map((s) => `<button type="button" data-speed="${s}" aria-pressed="${s === speed}">×${s}</button>`).join('');
+const drawSpeed = () => { if (testing) $('speed').innerHTML = `${L.speed} ${speedButtons()}`; }; // always in sight during the tests
+function setSpeed(n) {
+  if (!testing) return;
+  speed = n; const last = engine.log.findLast((x) => x[1] === 'speed')?.[2] ?? 'x1';
+  if (last !== `x${n}`) G.note(engine, 'speed', `x${n}`);
+  drawSpeed();
+}
+
+// ---------- input ----------
+const buried = () => { const l = G.bury(engine); if (l) { save(); showBuried(l); scrollTo(0, 0); } };
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('button'); if (!el) return; const d = el.dataset;
+  if (d.act) acts[d.act]();
+  else if (d.lang) { lang = d.lang; store.set('orogeny.lang', lang); labels(); drawSpeed(); showMenu(); }
+  else if (d.size) size = d.size === 'max' ? 'max' : +d.size;
+  else if (d.gen) { const i = +d.gen; const before = E.milestoneCount(CONFIG, state().run.owned[i], state().run.mods.milestones); if (G.buy(engine, i, size) && E.milestoneCount(CONFIG, state().run.owned[i], state().run.mods.milestones) > before) toast(fill(L.milestone, { x: genName(CONFIG.generators[i]) })); }
+  else if (d.up) G.upgrade(engine, d.up);
+  else if (d.flood) { if (G.flood(engine, d.flood) && dialog.open) dialog.close(); }
+  else if (d.vein) { if (G.vein(engine, d.vein)) { save(); toast(`${L.veinDone}: ${veinName(CONFIG.prestige.veins.find((v) => v.id === d.vein))}`); } }
+  else if (d.auto) G.autoBuying(engine, d.auto === '1');
+  else if ('env' in d) G.environment(engine, d.env || null);
+  else if (d.tab) { tab = d.tab; labels(); scrollTo(0, 0); }
+  else if (d.speed) { setSpeed(+d.speed); if (dialog.open) showMenu(); }
+  else if ((el.id === 'bury' || el.id === 'dock-bury') && G.columnFull(state())) askFuse();
+  else if ((el.id === 'bury' || el.id === 'dock-bury') && G.burialPreview(state()).ready) askBury();
+  else if (el.id === 'bury' || el.id === 'dock-bury') { const p = G.burialPreview(state()); show(`<h2>${L.buryAt} ${num(p.threshold)}</h2><div class="gauge"><i style="width:${100 * share(state().run, p)}%"></i></div><p>${made(state().run, p)}</p><p style="margin-top:10px">${L.buryWhat} ${L.buryPace}</p><div class="acts">${button('close', L.close, 'go')}</div>`); }
+  else if (el.id === 'menu') showMenu();
+  else if (el.id === 'dock-flood') show(`<h2>${floodTitle(state().run)}</h2>${floodChoice(state().run, true)}<div class="acts">${button('close', L.cancel)}</div>`);
+  draw();
+});
+document.addEventListener('change', (ev) => {
+  const el = ev.target;
+  if (el.id === 'plan') G.plan(engine, el.value === 'off' ? null : el.value === 'climate' ? 'climate' : Array(6).fill(null));
+  if (el.dataset.slot) G.plan(engine, state().meta.plan.map((r, i) => (i === +el.dataset.slot ? el.value || null : r)));
+  draw();
+});
+// Stirring: a press is one click at once; holding keeps stirring at the rate of the GDD.
+let holdTimer; let hand = [0, 0];
+// A number rises from the pointer: what this click is worth.
+function float(x, y) {
+  const el = document.createElement('span'); el.className = 'float'; el.textContent = `+${num(E.clickValue(CONFIG, state().run))}`;
+  el.style.left = `${x + (Math.random() - 0.5) * 44}px`; el.style.top = `${y - 14}px`; document.body.append(el); setTimeout(() => el.remove(), 800);
+}
+const press = (px, py, at) => { G.stir(engine); scene.splash(px, py); hand = at; float(...at); clearTimeout(holdTimer); holdTimer = setTimeout(() => { engine.holding = true; }, 250); };
+const release = () => { clearTimeout(holdTimer); engine.holding = false; };
+for (const id of ['stir', 'dock-stir']) {
+  $(id).addEventListener('pointerdown', (ev) => { if (ev.button) return; const [w, h] = scene.size(); const r = $('scene').getBoundingClientRect(); id === 'stir' ? press(ev.clientX - r.left, ev.clientY - r.top, [ev.clientX, ev.clientY]) : press(w / 2, h * 0.3, [ev.clientX, ev.clientY - 30]); });
+  $(id).addEventListener('keydown', (ev) => { if ((ev.key === ' ' || ev.key === 'Enter') && !ev.repeat) { const [w, h] = scene.size(); const r = $(id).getBoundingClientRect(); press(w / 2, h * 0.3, [r.left + r.width / 2, r.top + r.height * 0.4]); } });
+  $(id).addEventListener('keyup', release); $(id).addEventListener('blur', release); $(id).addEventListener('contextmenu', (ev) => ev.preventDefault());
+}
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, release);
+
+// Clicks per second: the fixed rate while holding, otherwise what was counted over the last second.
+let taps = [];
+function handRate() {
+  const now = performance.now(); if (taps.length && engine.stirred < taps.at(-1)[1]) taps = [];
+  taps.push([now, engine.stirred]); while (taps.length > 1 && now - taps[0][0] > 1000) taps.shift();
+  if (engine.holding) return CONFIG.stir.holdRate;
+  const n = (engine.stirred - taps[0][1]) / speed; return n < 0.5 ? 0 : n;
+}
+
+// ---------- loop ----------
+function draw() {
+  const g = state(); const on = g.run.floodLeft > 0; const i = G.income(g, handRate());
+  const flood = on ? ` (${L.flood.toLowerCase()} ×${mult(E.floodMult(CONFIG, g.run))})` : '';
+  text($('sediment'), num(g.run.sediment));
+  html($('rate'), `<strong>+${num(i.total)}${L.perSecond}</strong> <span>${i.hand > 0 || on ? fill(L.fromSources, { n: num(i.sources) }) + flood : ''}${i.hand > 0 ? ` + ${fill(L.fromHand, { n: num(i.hand) })}` : ''}</span>`);
+  const c = G.clickParts(g);
+  text($('goal'), goal(g)); text($('stir').querySelector('.value'), fill(L.perClick, { n: num(c.total) }));
+  text($('stir').querySelector('.hint'), c.share > 0 ? '' : L.stirHint);
+  drawBuy(g); drawLayer(g); drawColumn(g);
+}
+let lastFrame = 0; let lastDraw = 0; let lastSave = 0; let splashDebt = 0;
+function frame(ms) {
+  const dt = Math.min(0.1, (ms - lastFrame) / 1000); lastFrame = ms;
+  const back = G.advance(engine, Date.now(), speed); if (back) { save(); showAway(back); }
+  const g = state();
+  if (engine.holding && (splashDebt += dt) > 0.25) { splashDebt = 0; float(...hand); const [w, h] = scene.size(); scene.splash(w * (0.3 + 0.4 * Math.abs(Math.sin(ms))), h * 0.3); }
+  if ($('layer').offsetParent !== null || innerWidth >= 720) scene.draw(dt, { time: still ? 0 : ms / 1000, flood: g.run.floodLeft > 0, mix: E.unitMix(CONFIG, g.run), shares: E.shares(CONFIG, g.run), progress: progress(g), layers: [...g.meta.bands.map((b) => b.type), ...g.meta.layers.map((l) => l.rock)], climate: P.climateOf(CONFIG, g.meta), key: `${engine.startedAt}-${g.meta.burials}`, rain: g.run.owned.some(Boolean) ? 4 + 3.5 * Math.log10(1 + E.baseline(CONFIG, g.run)) : 0 });
+  if (ms - lastDraw > 100) { lastDraw = ms; draw(); }
+  if (ms - lastSave > 30000) { const could = canSave; lastSave = ms; save(); if (could && !canSave) toast(L.noStorage); }
+  requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange', () => { release(); if (document.hidden) { G.advance(engine, Date.now(), speed); save(); } });
+addEventListener('pagehide', save);
+setSpeed(1);
+labels(); draw(); requestAnimationFrame(frame);
+if (unreadable) showMenu(L.badSave); else if (away) { save(); showAway(away); }
+
+return { num };
+})();
+</script>
+</body>
+</html>
