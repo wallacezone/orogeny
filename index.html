@@ -1126,6 +1126,7 @@ const STRINGS = {
     end: 'The mountain is out of the water', endText: 'Three ranges, one on top of the other, have lifted the sea floor above the waves. The sediment you stirred is now a summit. Thank you for playing.', endBuy: 'The game is over: nothing is produced any more.', endAgain: 'See the ending', endBurials: 'Layers buried', endTime: 'Time since the start', endOnline: 'Time playing', keep: 'Keep looking around',
     save: 'Save as text', saveNote: 'Copy this text to keep your game or move it to another device.', copy: 'Copy', copied: 'Copied', copyFail: 'Select the text and copy it by hand.', load: 'Load this text', loadBad: 'This text is not a valid save. Your game has not changed.', loaded: 'Game loaded',
     data: 'Playtest notes', dataNote: 'A list of what you did and when. It stays on this device unless you copy it and send it.', dataSend: 'A list of what you did and when. When you stop playing, copy it and send it to the person who invited you: it shows where the game gets stuck. The game sends nothing by itself.', restart: 'New game', restartNote: 'This deletes your game for good.', restartYes: 'Delete and start again', cancel: 'Cancel', close: 'Close', language: 'Language',
+    made: 'How this game was made', madeNote: 'Made with Claude, Anthropic’s artificial intelligence.',
     noStorage: 'This browser is not letting the game save. Copy your save as text before you leave.', badSave: 'The saved game could not be read. Its text is in the menu, so you can copy it before you start again.',
     speed: 'Test speed', speedNote: 'Only for trying the game out. Time away always counts at normal speed. It goes back to ×1 when you reopen the page.', milestone: '{x} now produces double',
     families: { sand: 'Sand', clay: 'Clay', lime: 'Lime' },
@@ -1167,6 +1168,7 @@ const STRINGS = {
     end: 'La montagna è fuori dall’acqua', endText: 'Tre catene, una sull’altra, hanno sollevato il fondale sopra le onde. Il sedimento che hai smosso ora è una vetta. Grazie per aver giocato.', endBuy: 'Il gioco è finito: non si produce più nulla.', endAgain: 'Rivedi il finale', endBurials: 'Strati compattati', endTime: 'Tempo dall’inizio', endOnline: 'Tempo di gioco', keep: 'Continua a guardare',
     save: 'Salva come testo', saveNote: 'Copia questo testo per conservare la partita o spostarla su un altro dispositivo.', copy: 'Copia', copied: 'Copiato', copyFail: 'Seleziona il testo e copialo a mano.', load: 'Carica questo testo', loadBad: 'Questo testo non è un salvataggio valido. La tua partita non è cambiata.', loaded: 'Partita caricata',
     data: 'Note di prova', dataNote: 'L’elenco di cosa hai fatto e quando. Resta su questo dispositivo, a meno che tu non lo copi e lo mandi.', dataSend: 'L’elenco di cosa hai fatto e quando. Quando smetti di giocare, copialo e mandalo a chi ti ha invitato: serve a capire dove il gioco si inceppa. Il gioco non invia nulla da solo.', restart: 'Nuova partita', restartNote: 'La partita attuale viene cancellata per sempre.', restartYes: 'Cancella e ricomincia', cancel: 'Annulla', close: 'Chiudi', language: 'Lingua',
+    made: 'Come è nato questo gioco', madeNote: 'Realizzato con Claude, l’intelligenza artificiale di Anthropic.',
     noStorage: 'Questo browser non lascia salvare il gioco. Prima di uscire copia il salvataggio come testo.', badSave: 'La partita salvata non si legge. Il suo testo è nel menu: puoi copiarlo prima di ricominciare.',
     speed: 'Velocità di prova', speedNote: 'Serve solo per le prove. Il tempo a gioco chiuso conta sempre a velocità normale. Torna a ×1 quando riapri la pagina.', milestone: '{x}: produzione raddoppiata',
     families: { sand: 'Sabbia', clay: 'Argilla', lime: 'Calcare' },
@@ -1610,7 +1612,8 @@ function showMenu(message = '') {
     <h3><label for="save-text">${L.save}</label></h3><p class="soft">${L.saveNote}</p><textarea id="save-text" spellcheck="false"></textarea><div class="acts" style="margin-top:8px">${button('copy-save', L.copy)}${button('load', L.load)}</div>
     <h3><label for="notes">${L.data}</label></h3><p class="soft">${testing ? L.dataNote : L.dataSend}</p><textarea id="notes" readonly></textarea><div class="acts" style="margin-top:8px">${button('copy-notes', L.copy)}</div>
     ${testing ? `<h3>${L.speed}</h3><p class="soft">${L.speedNote}</p><div class="seg" style="width:max-content;margin-top:8px">${speedButtons()}</div>` : ''}
-    <h3>${L.restart}</h3><p class="soft">${L.restartNote}</p><div class="acts" style="margin-top:8px">${button('restart', L.restart)}</div><div class="acts">${button('close', L.close, 'go')}</div>`);
+    <h3>${L.restart}</h3><p class="soft">${L.restartNote}</p><div class="acts" style="margin-top:8px">${button('restart', L.restart)}</div>
+    <h3>${L.made}</h3><p class="soft">${L.madeNote}</p><div class="acts">${button('close', L.close, 'go')}</div>`);
   $('save-text').value = unreadable ?? G.toSave(engine); $('notes').value = notes();
 }
 async function copy(id) { const el = $(id); el.select(); try { await navigator.clipboard.writeText(el.value); toast(L.copied); } catch { toast(L.copyFail); } }
